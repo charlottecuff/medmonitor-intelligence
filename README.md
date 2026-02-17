@@ -1,5 +1,7 @@
 # MedMonitor Intelligence
 <img width="452" height="220" alt="image" src="https://github.com/user-attachments/assets/69ea077b-03be-4ce3-a30b-bf51f45bbc98" />
+<img width="1766" height="603" alt="IMG_1430" src="https://github.com/user-attachments/assets/13812d3a-ebb0-44ce-b680-4bf01bdb47ed" />
+
 
 **Final Year Dissertation Project - COMP30151**  
 **Smart Patient Monitoring System for NHS Healthcare**
