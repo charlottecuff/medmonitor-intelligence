@@ -1,0 +1,27 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+
+#  Load data 
+df = pd.read_csv(
+    "../data/processed/cardio_clean.csv",
+    sep=";",
+    index_col="id"
+)
+# splitting the data into target and features: this is done so that my ML model does
+# not 'see' the answer during training 
+X = df.drop(columns=["cardio"])
+y = df["cardio"]
+
+# splitting the data into train and test sets:
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)   n
+print(f"Training set: {X_train.shape[0]:,} rows")
+print(f"Test set:     {X_test.shape[0]:,} rows")

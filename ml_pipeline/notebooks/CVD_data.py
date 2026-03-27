@@ -27,7 +27,7 @@ print(df.dtypes)
 
 #  Null check 
 print("\n" + "=" * 50)
-print("3. NULL VALUES")
+print("NULL VALUES")
 print("=" * 50)
 null_counts = df.isnull().sum()
 print(null_counts)
@@ -35,13 +35,13 @@ print(f"\nTotal nulls: {null_counts.sum()}")
 
 #   Descriptive statistics 
 print("\n" + "=" * 50)
-print("4. DESCRIPTIVE STATISTICS")
+print("DESCRIPTIVE STATISTICS")
 print("=" * 50)
 print(df.describe().round(2))
 
 #  Class distribution 
 print("\n" + "=" * 50)
-print("5. CLASS DISTRIBUTION (cardio)")
+print("CLASS DISTRIBUTION (cardio)")
 print("=" * 50)
 class_counts = df["cardio"].value_counts()
 class_pct = df["cardio"].value_counts(normalize=True) * 100
@@ -91,8 +91,21 @@ axes[1, 2].set_title("Feature Correlation")
 
 plt.tight_layout()
 plt.savefig("../data/processed/eda_overview.png", dpi=150, bbox_inches="tight")
-plt.show()
+plt.close()
 print("\nPlot saved to data/processed/eda_overview.png")
 
-# cleaning up the data set by chanigng gender to 0/1 to make rest of data.
+# data preprocessing for modeling:
+
 df["gender"] = df["gender"]-1
+# removing outliers that are physiologically impossible based on blood pressure and BMI
+df = df[df["ap_hi"].between(60, 250)]
+df = df[df["ap_lo"].between(40, 150)]
+df = df[df["ap_hi"] > df["ap_lo"]]          # systolic must be > diastolic
+df = df[df["bmi"].between(10, 60)]
+
+# Drop redundant columns now bmi is engineered
+df = df.drop(columns=["height", "weight"])
+
+# Save cleaned data
+df.to_csv("../data/processed/cardio_clean.csv", index=False)
+print(f"Saved {len(df):,} rows to data/processed/cardio_clean.csv")
