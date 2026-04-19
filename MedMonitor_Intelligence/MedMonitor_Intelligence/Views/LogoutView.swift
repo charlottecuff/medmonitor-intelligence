@@ -20,7 +20,7 @@ struct LogoutView: View {
                 // Glass panel with logo and buttons
                 VStack(spacing: 20) {
                     // Logo inside panel
-                    Image("FullLogo")
+                    Image("FullLogoWhite")
                         .resizable()
                         .scaledToFill()
                         .frame(maxWidth: 250, maxHeight: 150)

@@ -1,15 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "MedMonitorLogo_White.png",
+      "filename" : "MedMonitorWordsWhite_final.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "MedMonitorWordsWhite_final 1.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "MedMonitorWordsWhite_final 2.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
