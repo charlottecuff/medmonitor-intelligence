@@ -1,0 +1,6 @@
+import coremltools as ct
+import joblib
+
+model = joblib.load("../models/trained/lgbm_model.pkl")
+coreml_model = ct.converters.sklearn.convert(model)
+coreml_model.save("../models/coreml/CVDClassifier.mlmodel")
