@@ -25,8 +25,9 @@ struct MedMonitor_IntelligenceApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LogoutView()
         }
         .modelContainer(sharedModelContainer)
     }
 }
+
