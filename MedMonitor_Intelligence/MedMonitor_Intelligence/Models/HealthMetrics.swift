@@ -7,7 +7,7 @@
 //  A single day's health data snapshot.
 //  Steps and heart rate are fetched from HealthKit.
 //  Blood pressure is manually entered by the user.
-//  Used by the risk scoring engine on Day 2 as input features.
+//  Used by the risk scoring engine.
 
 import Foundation
 
