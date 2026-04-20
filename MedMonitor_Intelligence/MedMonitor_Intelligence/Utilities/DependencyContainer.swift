@@ -45,6 +45,11 @@ protocol HealthKitServiceProtocol {
     func requestPermissions() async throws
     func fetchTodaySteps() async throws -> Double
     func fetchHeartRate() async throws -> Double
+    func fetchHeartRateVariability() async throws -> Double
+    func fetchOxygenSaturation() async throws -> Double
+    func fetchRestingHeartRate() async throws -> Double
+    func fetchWalkingHeartRate() async throws -> Double
+    func fetchWalkingRunningDistance() async throws -> Double
 }
 
 //  - Persistence Protocol

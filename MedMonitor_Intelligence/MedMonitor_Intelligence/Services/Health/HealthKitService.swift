@@ -1,0 +1,174 @@
+//
+//  HealthKitService.swift
+//  MedMonitor_Intelligence
+//
+//  Created by Charlotte  on 20/04/2026.
+//
+//  Wraps Apple's HealthKit framework to read health data from the device.
+//  The user must grant explicit permission for each data type, this is
+//  enforced by iOS and cannot be bypassed, ensuring informed consent.
+//  Conforms to HealthKitServiceProtocol for testability with mock data.
+
+import Foundation
+import HealthKit
+
+final class HealthKitService: HealthKitServiceProtocol {
+
+    // The central HealthKit store.
+    private let healthStore = HKHealthStore()
+
+    // - Data Types
+    // All the HealthKit quantity types we want to read.
+    // These must match what you declared in the HealthKit capability.
+    private var readTypes: Set<HKSampleType> {
+        let types: [HKQuantityType?] = [
+            HKQuantityType.quantityType(forIdentifier: .stepCount),
+            HKQuantityType.quantityType(forIdentifier: .heartRate),
+            HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN),
+            HKQuantityType.quantityType(forIdentifier: .oxygenSaturation),
+            HKQuantityType.quantityType(forIdentifier: .restingHeartRate),
+            HKQuantityType.quantityType(forIdentifier: .walkingHeartRateAverage),
+            HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning),
+            HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic),
+            HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic)
+        ]
+        return Set(types.compactMap { $0 })
+    }
+
+    // - Request Permissions
+    // Presents the system permission dialog to the user.
+    // Each data type appears as a toggle — the user can accept or deny individually.
+    // We only request read access (no writing to HealthKit).
+    func requestPermissions() async throws {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            throw HealthKitError.notAvailable
+        }
+
+        try await healthStore.requestAuthorization(toShare: [], read: readTypes)
+    }
+
+    //  - Fetch Today's Steps
+    // Returns the cumulative step count for today using a statistics query.
+    func fetchTodaySteps() async throws -> Double {
+        guard let stepsType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchTodayStatistic(for: stepsType, unit: HKUnit.count())
+    }
+
+    //  - Fetch Heart Rate
+    // Returns the most recent heart rate sample in BPM.
+    func fetchHeartRate() async throws -> Double {
+        guard let hrType = HKQuantityType.quantityType(forIdentifier: .heartRate) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchMostRecentSample(for: hrType, unit: HKUnit.count().unitDivided(by: .minute()))
+    }
+
+    // - Fetch Heart Rate Variability
+    func fetchHeartRateVariability() async throws -> Double {
+        guard let hrvType = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchMostRecentSample(for: hrvType, unit: HKUnit.secondUnit(with: .milli))
+    }
+
+    // - Fetch Oxygen Saturation
+    func fetchOxygenSaturation() async throws -> Double {
+        guard let o2Type = HKQuantityType.quantityType(forIdentifier: .oxygenSaturation) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        // HealthKit returns SpO2 as a fraction (0.0–1.0), multiply by 100 for percentage.
+        let value = try await fetchMostRecentSample(for: o2Type, unit: HKUnit.percent())
+        return value * 100
+    }
+
+    // - Fetch Resting Heart Rate
+    func fetchRestingHeartRate() async throws -> Double {
+        guard let rhrType = HKQuantityType.quantityType(forIdentifier: .restingHeartRate) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchMostRecentSample(for: rhrType, unit: HKUnit.count().unitDivided(by: .minute()))
+    }
+
+    //  - Fetch Walking Heart Rate
+    func fetchWalkingHeartRate() async throws -> Double {
+        guard let whrType = HKQuantityType.quantityType(forIdentifier: .walkingHeartRateAverage) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchMostRecentSample(for: whrType, unit: HKUnit.count().unitDivided(by: .minute()))
+    }
+
+    //  - Fetch Walking + Running Distance
+    func fetchWalkingRunningDistance() async throws -> Double {
+        guard let distType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchTodayStatistic(for: distType, unit: HKUnit.meter())
+    }
+
+    //  - Private Helpers
+
+    // Fetches a cumulative statistic for today (e.g. total steps, total distance).
+    // Uses HKStatisticsQuery with .cumulativeSum.
+    private func fetchTodayStatistic(for type: HKQuantityType, unit: HKUnit) async throws -> Double {
+        let now = Date()
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate)
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, result, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error))
+                    return
+                }
+
+                let value = result?.sumQuantity()?.doubleValue(for: unit) ?? 0
+                continuation.resume(returning: value)
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    // Fetches the most recent single sample for a given type (e.g. latest heart rate).
+    // Sorted by date descending.
+    private func fetchMostRecentSample(for type: HKQuantityType, unit: HKUnit) async throws -> Double {
+        let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(sampleType: type, predicate: nil, limit: 1, sortDescriptors: [sortDescriptor]) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error))
+                    return
+                }
+
+                guard let sample = samples?.first as? HKQuantitySample else {
+                    continuation.resume(returning: 0)
+                    return
+                }
+
+                continuation.resume(returning: sample.quantity.doubleValue(for: unit))
+            }
+            healthStore.execute(query)
+        }
+    }
+}
+
+//  - HealthKit Errors
+enum HealthKitError: LocalizedError {
+    case notAvailable
+    case dataTypeNotAvailable
+    case queryFailed(Error)
+
+    var errorDescription: String? {
+        switch self {
+        case .notAvailable:
+            return "HealthKit is not available on this device."
+        case .dataTypeNotAvailable:
+            return "The requested health data type is not available."
+        case .queryFailed(let error):
+            return "HealthKit query failed: \(error.localizedDescription)"
+        }
+    }
+}
+
