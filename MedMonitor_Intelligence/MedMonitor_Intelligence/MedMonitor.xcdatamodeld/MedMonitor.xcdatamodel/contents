@@ -26,8 +26,8 @@
         <attribute name="walkingHeartRateAverage" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
     </entity>
     <entity name="RiskAssessmentEntity" representedClassName="RiskAssessmentEntity" syncable="YES" codeGenerationType="class">
-        <attribute name="date" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
-        <attribute name="featureImportanceJSON" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="featureImportanceJSON" optional="YES" attributeType="String" defaultValueString="0.0" usesScalarValueType="YES"/>
         <attribute name="riskLevel" optional="YES" attributeType="String"/>
         <attribute name="riskScore" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
     </entity>
