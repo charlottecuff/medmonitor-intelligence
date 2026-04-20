@@ -7,8 +7,8 @@
 
 import Foundation
 
-@Model
-final class User {
+
+struct User: Identifiable {
     var id: UUID
     var firstName: String
     var surname: String

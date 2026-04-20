@@ -1,0 +1,81 @@
+//
+//  DependencyContainer.swift
+//  MedMonitor_Intelligence
+//
+//  Created by Charlotte  on 20/04/2026.
+//
+
+import Foundation
+import Combine
+
+// - Keychain Protocol
+// the IOS keychain is a secure storage solution provided by Apple for storing sensitive data such as
+// passwords and other credentials. It offers a way to securely store and retrieve data, 
+// ensuring that it is protected from unauthorized access. 
+// It also supports features like biometric authentication (Touch ID or Face ID) to further 
+// enhance security when accessing the sensitive health data.
+protocol KeychainServiceProtocol {
+    func save(key: String, value: String) -> Bool
+    func retrieve(key: String) -> String?
+    func delete(key: String) -> Bool
+}
+
+//  - Biometric Protocol
+// Using Apples LocalAuthentication framework, we can implement biometric authentication to enhance
+//  the security of our app.
+protocol BiometricServiceProtocol {
+    var isAvailable: Bool { get }
+    var biometricType: String { get }
+    func authenticate(reason: String) async throws -> Bool
+}
+
+//  - Auth Protocol
+// The authentication protocol defines the methods for user registration, sign-in, sign-out, and session validation.
+protocol AuthServiceProtocol {
+    func register(firstName: String, surname: String, email: String, password: String) throws
+    func signIn(email: String, password: String) throws
+    func signOut()
+    func isSessionValid() -> Bool
+}
+
+// - HealthKit Protocol
+// The HealthKit protocol defines the methods for requesting permissions and fetching health data such as steps 
+// and heart rate.
+protocol HealthKitServiceProtocol {
+    func requestPermissions() async throws
+    func fetchTodaySteps() async throws -> Double
+    func fetchHeartRate() async throws -> Double
+}
+
+//  - Persistence Protocol
+// The persistence protocol defines the methods for saving and managing the app's data.
+protocol PersistenceServiceProtocol {
+    func saveContext()
+}
+
+//  - Dependency Container
+// The dependency container is responsible for managing the dependencies of the app.
+//  It provides a centralised location for creating and accessing the services used throughout the app.
+@MainActor // The @MainActor attribute ensures that all interactions with the services are performed on the main thread,
+final class DependencyContainer: ObservableObject {
+
+    let keychainService: KeychainServiceProtocol
+    let biometricService: BiometricServiceProtocol
+    let authService: AuthServiceProtocol
+    let healthKitService: HealthKitServiceProtocol
+    let persistenceService: PersistenceServiceProtocol
+
+    init(
+        keychainService: KeychainServiceProtocol,
+        biometricService: BiometricServiceProtocol,
+        authService: AuthServiceProtocol,
+        healthKitService: HealthKitServiceProtocol,
+        persistenceService: PersistenceServiceProtocol
+    ) {
+        self.keychainService = keychainService
+        self.biometricService = biometricService
+        self.authService = authService
+        self.healthKitService = healthKitService
+        self.persistenceService = persistenceService
+    }
+}
