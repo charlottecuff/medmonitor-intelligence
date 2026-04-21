@@ -10,6 +10,14 @@ import SwiftUI
 struct SignInView: View {
     @State private var email: String = ""
     @State private var password: String = ""
+    @StateObject private var viewModel: AuthViewModel
+    
+    init(authService: AuthServiceProtocol, biometricService: BiometricServiceProtocol) {
+        _viewModel = StateObject(wrappedValue: AuthViewModel(
+            authService: authService,
+            biometricService: biometricService
+        ))
+    }
     
     var body: some View {
         ZStack {
@@ -33,7 +41,7 @@ struct SignInView: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.white)
                     
-                    TextField("MedMonitor@email.com", text: $email)
+                    TextField("email", text: $viewModel.email)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
@@ -47,23 +55,19 @@ struct SignInView: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.white)
                     
-                    SecureField("••••••••••", text: $password)
+                    SecureField("password", text: $viewModel.password)
                         .padding()
                         .frame(height: 50)
                         .background(Color.white)
                         .cornerRadius(12)
                     
                     // Sign In Button (Pink)
-                    Button(action: {
-                        // Handle sign in
-                    }) {
-                        Text("Sign In")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 55)
-                            .background(Color(red: 0.94, green: 0.26, blue: 0.47))
-                            .cornerRadius(30)
+                    Button(action: { viewModel.signIn() }) {
+                        if viewModel.isLoading {
+                            ProgressView()
+                        } else {
+                            Text("Sign In")
+                        }
                     }
                     .padding(.top, 8)
                     
@@ -101,9 +105,28 @@ struct SignInView: View {
                 Spacer()
             }
         }
+        .alert("Error", isPresented: .constant(viewModel.errorMessage != nil)) {
+            Button("OK") { viewModel.errorMessage = nil }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
+        }
     }
 }
 
 #Preview {
-    SignInView()
+    // Create mock services for preview
+    let mockKeychain = KeychainManager()
+    let mockBiometric = BiometricAuthService()
+    let mockPersistence = PersistenceService(inMemory: true)
+    let mockUserRepo = UserRepository(persistenceService: mockPersistence)
+    let mockAuthService = AuthenticationService(
+        keychainService: mockKeychain,
+        biometricService: mockBiometric,
+        userRepository: mockUserRepo
+    )
+    
+    return SignInView(
+        authService: mockAuthService,
+        biometricService: mockBiometric
+    )
 }

@@ -34,6 +34,7 @@ protocol BiometricServiceProtocol {
 protocol AuthServiceProtocol {
     func register(firstName: String, surname: String, email: String, password: String) throws
     func signIn(email: String, password: String) throws
+    func biometricSignIn(email: String) async throws
     func signOut()
     func isSessionValid() -> Bool
 }
