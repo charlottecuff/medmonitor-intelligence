@@ -7,7 +7,7 @@
 //  Manages CRUD operations for RiskAssessment records.
 //  The featureImportance dictionary is stored as a JSON string in Core Data
 //  because Core Data does not support Dictionary types natively.
-//  Used by the temporal risk tracking feature and trend charts.
+//  Used by the temporal risk tracking feature  and trend charts.
 
 import Foundation
 import CoreData

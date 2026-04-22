@@ -30,7 +30,7 @@ struct LogoutView: View {
                     
                     // Sign In Button (Pink)
                     Button(action: {
-                        // Navigate to Sign In
+                    // Navigate to Sign In
                     }) {
                         Text("Sign In")
                             .font(.system(size: 18, weight: .semibold))

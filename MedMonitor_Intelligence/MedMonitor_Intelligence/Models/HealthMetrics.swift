@@ -23,6 +23,22 @@ struct HealthMetrics: Identifiable, Codable {
     var bloodPressureDiastolic: Double
     var walkingHeartRateAverage: Double
     var walkingAndRunningDistance: Double
+    var userId: UUID = UUID()
+    var age: Double?           // Years old
+    var gender: Double?        // 0=female, 1=male
+    var height: Double?        // Centimeters
+    var weight: Double?        // Kilograms
+    var cholesterol: Double?   // 1=normal, 2=above normal, 3=high
+    var glucose: Double?       // 1=normal, 2=above normal, 3=high
+    var smokes: Double?        // 0=no, 1=yes
+    var alcohol: Double?       // 0=no, 1=yes
+    
+    var bmi: Double? {
+        guard let height = height, let weight = weight, height > 0 else {
+            return nil
+        }
+        return weight / pow(height / 100, 2)  // BMI formula
+    }
 
     init(id: UUID = UUID(), date: Date = Date(), steps: Double = 0, heartRate: Double = 0, hearRateVariability: Double = 0, oxygenSaturation: Double = 0,
          restingHeartRate: Double = 0, walkingHeartRateAverage: Double = 0, walkingAndRunningDistance: Double = 0,
