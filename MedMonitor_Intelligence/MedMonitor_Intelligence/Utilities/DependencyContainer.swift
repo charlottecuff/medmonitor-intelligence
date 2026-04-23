@@ -85,3 +85,28 @@ final class DependencyContainer: ObservableObject {
         self.persistenceService = persistenceService
     }
 }
+
+//  - ML Services
+extension DependencyContainer {
+    
+    var mlService: MLServiceProtocol {
+        do {
+            return try CoreMLService()
+        } catch {
+            fatalError("Failed to initialize CoreMLService: \(error)")
+        }
+    }
+    
+    var riskAnalysisService: RiskAnalysisService {
+        RiskAnalysisService(riskRepository: riskRepository)
+    }
+    
+    func makeRiskPredictionViewModel() -> RiskPredictionViewModel {
+        RiskPredictionViewModel(
+            mlService: mlService,
+            riskAnalysisService: riskAnalysisService,
+            healthRepository: healthRepository,
+            riskRepository: riskRepository
+        )
+    }
+}
