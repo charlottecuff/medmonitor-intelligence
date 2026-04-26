@@ -84,10 +84,48 @@ final class DependencyContainer: ObservableObject {
         self.healthKitService = healthKitService
         self.persistenceService = persistenceService
     }
+
+    // - Shared Instance: is a singleton instance of the DependencyContainer that can be accessed throughout the app.
+    // there is only one exists 
+    static let shared: DependencyContainer = {
+        let keychain = KeychainManager()
+        let biometric = BiometricAuthService()
+        let persistence = PersistenceService()
+        let healthKit = HealthKitService()
+        let userRepo = UserRepository(persistenceService: persistence)
+        let auth = AuthenticationService(
+            keychainService: keychain,
+            biometricService: biometric,
+            userRepository: userRepo
+        )
+        
+        return DependencyContainer(
+            keychainService: keychain,
+            biometricService: biometric,
+            authService: auth,
+            healthKitService: healthKit,
+            persistenceService: persistence
+        )
+    }()
+
 }
 
 //  - ML Services
 extension DependencyContainer {
+    
+    // Add these repository properties
+    // as! is used in forced downcasting, it is being used here to cast the generic 
+    // PersistenceServiceProtocol to a specific PersistenceService that the RiskRepository requires.
+   var riskRepository: RiskRepository {
+        RiskRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+    
+    var healthRepository: HealthRepository {
+        HealthRepository(
+            healthKitService: healthKitService,
+            persistenceService: persistenceService as! PersistenceService
+        )
+    }
     
     var mlService: MLServiceProtocol {
         do {
@@ -110,3 +148,4 @@ extension DependencyContainer {
         )
     }
 }
+
