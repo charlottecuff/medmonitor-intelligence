@@ -101,7 +101,11 @@ struct MainMenuView: View {
     }
 }
 
+
 //  - Menu Card Component
+
+
+
 struct MenuCardView: View {
     let icon: String
     let title: String

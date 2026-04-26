@@ -76,7 +76,9 @@ struct RiskDashboardView: View {
     }
 }
 
+
 // - Current Risk Card
+
 struct CurrentRiskCardView: View {
     let risk: RiskScore
     
@@ -145,7 +147,9 @@ struct CurrentRiskCardView: View {
     }
 }
 
+
 // - Risk Factors List
+
 struct RiskFactorsListView: View {
     let factors: [RiskFactor]
     
@@ -196,7 +200,9 @@ struct RiskFactorsListView: View {
     }
 }
 
+
 //  - Empty State
+
 struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 16) {
@@ -216,4 +222,5 @@ struct EmptyStateView: View {
         }
         .padding(40)
     }
+    
 }
