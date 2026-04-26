@@ -48,11 +48,8 @@ final class RiskPredictionViewModel: ObservableObject {
         do {
             // Step 1: Fetch today's health metrics
             print(" Fetching health metrics...")
-            guard let metrics = try await healthRepository.fetchTodayMetrics() else {
-                errorMessage = "No health data available. Please ensure HealthKit permissions are granted and data exists."
-                isLoading = false
-                return
-            }
+            let metrics = try await healthRepository.fetchTodayMetrics()
+  
             
             print("Health metrics fetched:")
             print("  - Steps: \(metrics.steps)")
