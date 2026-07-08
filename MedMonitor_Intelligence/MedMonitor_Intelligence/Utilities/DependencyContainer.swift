@@ -32,7 +32,7 @@ protocol BiometricServiceProtocol {
 //  - Auth Protocol
 // The authentication protocol defines the methods for user registration, sign-in, sign-out, and session validation.
 protocol AuthServiceProtocol {
-    func register(firstName: String, surname: String, email: String, password: String) throws
+    func register(firstName: String, surname: String, email: String, password: String, consentGivenAt: Date) throws
     func signIn(email: String, password: String) throws
     func biometricSignIn(email: String) async throws
     func signOut()

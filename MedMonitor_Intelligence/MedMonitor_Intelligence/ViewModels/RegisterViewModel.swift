@@ -27,7 +27,10 @@ final class RegisterViewModel: ObservableObject {
     @Published var emailError: String? = nil
     @Published var passwordError: String? = nil
     @Published var confirmPasswordError: String? = nil
-    
+
+    // Must be true before registration proceeds (UK GDPR Art. 7 consent)
+    @Published var hasAcceptedConsent: Bool = false
+
     //added the dependency injection
     private let authService: AuthServiceProtocol
 
@@ -128,15 +131,21 @@ final class RegisterViewModel: ObservableObject {
             errorMessage = "Passwords do not match"
             return
         }
-        
+
+        guard hasAcceptedConsent else {
+            errorMessage = "You must agree to the data processing statement to continue"
+            return
+        }
+
         isLoading = true
-        
+
         do {
             try authService.register(
                 firstName: firstName,
                 surname: surname,
                 email: email,
-                password: password
+                password: password,
+                consentGivenAt: Date()
             )
             
             isRegistered = true

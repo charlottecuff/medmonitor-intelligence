@@ -6,7 +6,7 @@
 //
 //  Handles user registration, sign-in, biometric authentication, and session management.
 //  Passwords are hashed using CryptoKit HMAC-SHA256 with unique salts per user.
-//  Session timeout is 5 minutes for HIPAA compliance.
+//  Session timeout is 5 minutes for UK GDPR compliance.
 
 import Foundation
 import CryptoKit
@@ -75,7 +75,7 @@ final class AuthenticationService: AuthServiceProtocol {
     
     // - Registration
     
-    func register(firstName: String, surname: String, email: String, password: String) throws {
+    func register(firstName: String, surname: String, email: String, password: String, consentGivenAt: Date) throws {
         // 1. Validate password strength
         guard isPasswordValid(password) else {
             throw AuthError.weakPassword
@@ -110,7 +110,8 @@ final class AuthenticationService: AuthServiceProtocol {
         let user = User(
             firstName: firstName,
             surname: surname,
-            email: email
+            email: email,
+            consentGivenAt: consentGivenAt
         )
         
         do {

@@ -11,6 +11,7 @@ struct SignInView: View {
     @State private var email: String = ""
     @State private var password: String = ""
     @StateObject private var viewModel: AuthViewModel
+    @EnvironmentObject var session: SessionState
     
     init(authService: AuthServiceProtocol, biometricService: BiometricServiceProtocol) {
         _viewModel = StateObject(wrappedValue: AuthViewModel(
@@ -109,6 +110,11 @@ struct SignInView: View {
             Button("OK") { viewModel.errorMessage = nil }
         } message: {
             Text(viewModel.errorMessage ?? "")
+        }
+        .onChange(of: viewModel.isSignedIn) { _, signedIn in
+            if signedIn {
+                session.markSignedIn()
+            }
         }
     }
 }

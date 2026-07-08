@@ -16,12 +16,15 @@ struct User: Identifiable, Codable {
     var surname: String
     var email: String
     var createdAt: Date
+    var consentGivenAt: Date          // when the user agreed to data processing (UK GDPR Art. 7)
 
-    init(id: UUID = UUID(), firstName: String, surname: String, email: String, createdAt: Date = Date()) {
+    init(id: UUID = UUID(), firstName: String, surname: String, email: String,
+         createdAt: Date = Date(), consentGivenAt: Date) {
         self.id = id
         self.firstName = firstName
         self.surname = surname
         self.email = email
         self.createdAt = createdAt
+        self.consentGivenAt = consentGivenAt
     }
 }

@@ -9,9 +9,14 @@ import SwiftUI
 
 @main
 struct MedMonitor_IntelligenceApp: App {
+    @StateObject private var container = DependencyContainer.shared
+    @StateObject private var session = SessionState(authService: DependencyContainer.shared.authService)
+
     var body: some Scene {
         WindowGroup {
-            LogoutView()
+            SessionSwitchView()
+                            .environmentObject(container)
+                            .environmentObject(session)
         }
     }
 }

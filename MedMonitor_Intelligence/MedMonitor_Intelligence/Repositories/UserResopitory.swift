@@ -30,6 +30,7 @@ final class UserRepository {
         entity.surname = user.surname
         entity.email = user.email
         entity.createdAt = user.createdAt
+        entity.consentGivenAt = user.consentGivenAt
         persistenceService.saveContext()
     }
 
@@ -82,7 +83,8 @@ final class UserRepository {
             firstName: entity.firstName ?? "",
             surname: entity.surname ?? "",
             email: entity.email ?? "",
-            createdAt: entity.createdAt ?? Date()
+            createdAt: entity.createdAt ?? Date(),
+            consentGivenAt: entity.consentGivenAt ?? Date()
         )
     }
 }
