@@ -9,6 +9,7 @@ import SwiftUI
 
 struct RegisterView: View {
     @StateObject private var viewModel: RegisterViewModel
+    @EnvironmentObject var session: SessionState
 
     init(authService: AuthServiceProtocol) {
         _viewModel = StateObject(wrappedValue: RegisterViewModel(authService: authService))
@@ -21,95 +22,73 @@ struct RegisterView: View {
 
             ScrollView {
                 VStack(spacing: 20) {
-
+                    
                     // Full logo at top
                     Image("LogoWordsWhite")
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: 280, maxHeight: 100)
                         .padding(.top, 60)
-
+                    
                     // Glass panel
                     VStack(alignment: .leading, spacing: 14) {
-
+                        
                         // Name field
                         Text("Name")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.white)
-
-                        TextField("John", text: $viewModel.firstName)
-                            .autocorrectionDisabled()
-                            .padding()
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(12)
-
+                        
+                        MedMonitorPlaceholderTextField(placeholder: "John", text: $viewModel.firstName)
+                        
                         // Surname field
                         Text("Surname")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.white)
-
-                        TextField("Smith", text: $viewModel.surname)
-                            .autocorrectionDisabled()
-                            .padding()
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(12)
-
+                        
+                        MedMonitorPlaceholderTextField(placeholder: "Smith", text: $viewModel.surname)
+                        
                         // Email field
                         Text("Email Address")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.white)
-
-                        TextField("MedMonitor@email.com", text: $viewModel.email)
+                        
+                        MedMonitorPlaceholderTextField(placeholder: "MedMonitor@email.com", text: $viewModel.email)
                             .keyboardType(.emailAddress)
                             .autocapitalization(.none)
-                            .autocorrectionDisabled()
-                            .padding()
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(12)
-
+                        
                         if let emailError = viewModel.emailError {
                             Text(emailError)
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
-
+                        
                         // Password field
                         Text("Password")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.white)
+                        
+                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true)
 
-                        SecureField("••••••••••", text: $viewModel.password)
-                            .padding()
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(12)
-
+                        
                         if let passwordError = viewModel.passwordError {
                             Text(passwordError)
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
-
+                        
                         // Confirm Password field
                         Text("Confirm Password")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundColor(.white)
-
-                        SecureField("••••••••••", text: $viewModel.confirmPassword)
-                            .padding()
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(12)
-
+                        
+                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.confirmPassword, isSecure: true)
+                        
                         if let confirmPasswordError = viewModel.confirmPasswordError {
                             Text(confirmPasswordError)
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
-
+                        
                         // Data processing consent (UK GDPR / Data Protection Act 2018)
                         Button(action: { viewModel.hasAcceptedConsent.toggle() }) {
                             HStack(alignment: .top, spacing: 10) {
@@ -122,7 +101,7 @@ struct RegisterView: View {
                             }
                         }
                         .padding(.top, 4)
-
+                        
                         // General error message
                         if let errorMessage = viewModel.errorMessage {
                             Text(errorMessage)
@@ -130,7 +109,7 @@ struct RegisterView: View {
                                 .foregroundColor(.red)
                                 .padding(.top, 4)
                         }
-
+                        
                         // Done Button (Blue)
                         Button(action: { viewModel.register() }) {
                             if viewModel.isLoading {
@@ -157,9 +136,15 @@ struct RegisterView: View {
                         in: RoundedRectangle(cornerRadius: 30)
                     )
                     .padding(.horizontal, 40)
-
+                    
                     Spacer()
                 }
+                .onChange(of: viewModel.isRegistered) { _, registered in
+                    if registered {
+                        session.markSignedIn()
+                    }
+                }
+            
             }
         }
     }

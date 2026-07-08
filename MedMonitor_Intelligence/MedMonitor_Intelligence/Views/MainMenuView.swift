@@ -10,6 +10,7 @@ import SwiftUI
 struct MainMenuView: View {
     
     @EnvironmentObject var container: DependencyContainer
+    @EnvironmentObject var session: SessionState
     
     var body: some View {
         NavigationStack {
@@ -29,6 +30,16 @@ struct MainMenuView: View {
                         Text("Your Personal Health Companion")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
+                        Button("Connect Health Data") { //this is a degbug button 
+                            Task {
+                                do {
+                                    try await container.healthRepository.requestPermissions()
+                                } catch {
+                                    print("HealthKit permission error: \(error)")
+                                }
+                            }
+                        }
+
                     }
                     .padding(.top, 40)
                     .padding(.bottom, 20)
@@ -91,7 +102,7 @@ struct MainMenuView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: LogoutView()) {
+                    Button(action: { session.signOut() }) {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
                             .foregroundColor(.red)
                     }
@@ -149,4 +160,5 @@ struct MenuCardView: View {
 #Preview {
     MainMenuView()
         .environmentObject(DependencyContainer.shared)
+        .environmentObject(SessionState(authService: DependencyContainer.shared.authService))
 }

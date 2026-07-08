@@ -38,6 +38,9 @@ final class HealthRepository {
         async let restingHR = healthKitService.fetchRestingHeartRate()
         async let walkingHR = healthKitService.fetchWalkingHeartRate()
         async let distance = healthKitService.fetchWalkingRunningDistance()
+        async let bp = healthKitService.fetchBP()
+
+        let (systolicBP, diastolicBP) = try await bp
 
         return try await HealthMetrics(
             date: Date(),
@@ -47,7 +50,9 @@ final class HealthRepository {
             oxygenSaturation: spo2,
             restingHeartRate: restingHR,
             walkingHeartRateAverage: walkingHR,
-            walkingAndRunningDistance: distance
+            walkingAndRunningDistance: distance,
+            bloodPressureSystolic: systolicBP,
+            bloodPressureDiastolic: diastolicBP
         )
     }
 

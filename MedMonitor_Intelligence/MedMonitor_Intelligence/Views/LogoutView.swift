@@ -72,11 +72,13 @@ struct LogoutView: View {
                     Spacer()
                 }
             }
-           
+            
         }
     }
 }
 
 #Preview {
     LogoutView()
+        .environmentObject(DependencyContainer.shared)
 }
+

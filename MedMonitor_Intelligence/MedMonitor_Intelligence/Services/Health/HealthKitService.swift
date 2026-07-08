@@ -106,6 +106,20 @@ final class HealthKitService: HealthKitServiceProtocol {
         }
         return try await fetchTodayStatistic(for: distType, unit: HKUnit.meter())
     }
+    
+    // - Fetch BP
+    func fetchBP() async throws -> (systolic: Double, diastolic: Double) {
+        guard let systolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic),
+              let diastolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+
+        let systolic = try await fetchMostRecentSample(for: systolicType, unit: HKUnit.millimeterOfMercury())
+        let diastolic = try await fetchMostRecentSample(for: diastolicType, unit: HKUnit.millimeterOfMercury())
+
+        return (systolic: systolic, diastolic: diastolic)
+    }
+
 
     //  - Private Helpers
 

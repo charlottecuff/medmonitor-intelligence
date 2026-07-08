@@ -91,14 +91,14 @@ final class RiskRepository {
         
         // Filter: same user, before this date
         request.predicate = NSPredicate(
-            format: "userId == %@ AND timestamp < %@",
+            format: "userId == %@ AND date < %@",
             userId as CVarArg,
             date as CVarArg
         )
-        
+
         // Sort: newest first
         request.sortDescriptors = [
-            NSSortDescriptor(key: "timestamp", ascending: false)
+            NSSortDescriptor(key: "date", ascending: false)
         ]
         
         // Get only 1 result
@@ -122,15 +122,15 @@ final class RiskRepository {
         
         // Filter: same user, in date range
         request.predicate = NSPredicate(
-            format: "userId == %@ AND timestamp >= %@ AND timestamp <= %@",
+            format: "userId == %@ AND date >= %@ AND date <= %@",
             userId as CVarArg,
             startDate as CVarArg,
             endDate as CVarArg
         )
-        
-        // Sort: oldest first 
+
+        // Sort: oldest first
         request.sortDescriptors = [
-            NSSortDescriptor(key: "timestamp", ascending: true)
+            NSSortDescriptor(key: "date", ascending: true)
         ]
         
         // Execute
@@ -147,12 +147,13 @@ final class RiskRepository {
         
         
         let entity = RiskAssessmentEntity(context: context)
-        
+
         // Save only the properties that exist in Core Data
         entity.date = riskScore.timestamp
         entity.riskScore = riskScore.riskScore
         entity.riskLevel = riskScore.riskLevel.rawValue
-        
+        entity.userId = riskScore.userId
+
         // Save feature importance as JSON
         if let jsonData = try? JSONEncoder().encode(riskScore.featureImportance) {
             entity.featureImportanceJSON = String(data: jsonData, encoding: .utf8)
@@ -184,9 +185,9 @@ extension RiskAssessmentEntity {
         
         // Create RiskScore with available data
         return RiskScore(
-            id: UUID(),              // Generate new UUID
-            userId: UUID(),          // Generate new UUID (you'll fix this later)
-            timestamp: date,         // Use the date from Core Data
+            id: UUID(),               // Generate new UUID
+            userId: userId ?? UUID(), // Read the real stored user, if present
+            timestamp: date,          // Use the date from Core Data
             riskScore: riskScore,    // This exists in Core Data
             riskLevel: riskLevel,
             confidence: 0.85,        // Default confidence

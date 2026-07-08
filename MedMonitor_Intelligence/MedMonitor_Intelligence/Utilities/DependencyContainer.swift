@@ -51,7 +51,9 @@ protocol HealthKitServiceProtocol {
     func fetchRestingHeartRate() async throws -> Double
     func fetchWalkingHeartRate() async throws -> Double
     func fetchWalkingRunningDistance() async throws -> Double
+    func fetchBP() async throws -> (systolic: Double, diastolic: Double)
 }
+
 
 //  - Persistence Protocol
 // The persistence protocol defines the methods for saving and managing the app's data.

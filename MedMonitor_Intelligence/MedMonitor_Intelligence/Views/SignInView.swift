@@ -49,6 +49,7 @@ struct SignInView: View {
                         .padding()
                         .frame(height: 50)
                         .background(Color.white)
+                        .foregroundColor(.black)
                         .cornerRadius(12)
                     
                     // Password field
@@ -60,6 +61,7 @@ struct SignInView: View {
                         .padding()
                         .frame(height: 50)
                         .background(Color.white)
+                        .foregroundColor(Color.black)
                         .cornerRadius(12)
                     
                     // Sign In Button (Pink)

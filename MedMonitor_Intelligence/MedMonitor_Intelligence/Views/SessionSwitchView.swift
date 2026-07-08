@@ -20,3 +20,9 @@ struct SessionSwitchView: View {
         }
     }
 }
+
+#Preview {
+    SessionSwitchView()
+        .environmentObject(DependencyContainer.shared)
+        .environmentObject(SessionState(authService: DependencyContainer.shared.authService))
+}
