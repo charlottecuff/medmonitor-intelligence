@@ -37,6 +37,7 @@ protocol AuthServiceProtocol {
     func biometricSignIn(email: String) async throws
     func signOut()
     func isSessionValid() -> Bool
+    func currentUserId() -> UUID?
 }
 
 // - HealthKit Protocol
@@ -128,7 +129,11 @@ extension DependencyContainer {
             persistenceService: persistenceService as! PersistenceService
         )
     }
-    
+
+    var healthProfileRepository: HealthProfileRepository {
+        HealthProfileRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+
     var mlService: MLServiceProtocol {
         do {
             return try CoreMLService()
@@ -136,17 +141,26 @@ extension DependencyContainer {
             fatalError("Failed to initialize CoreMLService: \(error)")
         }
     }
-    
+
     var riskAnalysisService: RiskAnalysisService {
         RiskAnalysisService(riskRepository: riskRepository)
     }
-    
+
     func makeRiskPredictionViewModel() -> RiskPredictionViewModel {
         RiskPredictionViewModel(
             mlService: mlService,
             riskAnalysisService: riskAnalysisService,
             healthRepository: healthRepository,
-            riskRepository: riskRepository
+            riskRepository: riskRepository,
+            healthProfileRepository: healthProfileRepository,
+            authService: authService
+        )
+    }
+
+    func makeHealthProfileViewModel() -> HealthProfileViewModel {
+        HealthProfileViewModel(
+            healthProfileRepository: healthProfileRepository,
+            authService: authService
         )
     }
 }

@@ -24,18 +24,24 @@ final class RiskPredictionViewModel: ObservableObject {
     private let riskAnalysisService: RiskAnalysisService
     private let healthRepository: HealthRepository
     private let riskRepository: RiskRepository
-    
+    private let healthProfileRepository: HealthProfileRepository
+    private let authService: AuthServiceProtocol
+
     // - Initialization
     init(
         mlService: MLServiceProtocol,
         riskAnalysisService: RiskAnalysisService,
         healthRepository: HealthRepository,
-        riskRepository: RiskRepository
+        riskRepository: RiskRepository,
+        healthProfileRepository: HealthProfileRepository,
+        authService: AuthServiceProtocol
     ) {
         self.mlService = mlService
         self.riskAnalysisService = riskAnalysisService
         self.healthRepository = healthRepository
         self.riskRepository = riskRepository
+        self.healthProfileRepository = healthProfileRepository
+        self.authService = authService
     }
     
     // - Generate Risk Prediction
@@ -48,9 +54,50 @@ final class RiskPredictionViewModel: ObservableObject {
         do {
             // Step 1: Fetch today's health metrics
             print(" Fetching health metrics...")
-            let metrics = try await healthRepository.fetchTodayMetrics()
-  
-            
+            var metrics = try await healthRepository.fetchTodayMetrics()
+
+            // Attach the real signed-in user, and overlay manually-entered
+            // profile data  BP falls back to the
+            // manual value if HealthKit returned nothing).
+            if let userId = authService.currentUserId() {
+                metrics.userId = userId
+                print("Signed-in userId: \(userId)")
+
+                if let profile = healthProfileRepository.fetch(for: userId) {
+                    print("Health Profile found: age=\(profile.age), cholesterol=\(profile.cholesterol)")
+                    metrics.age = profile.age
+                    metrics.gender = profile.gender
+                    metrics.cholesterol = profile.cholesterol
+                    metrics.glucose = profile.glucose
+                    metrics.smokes = profile.smokes
+                    metrics.alcohol = profile.alcohol
+                    metrics.height = profile.height
+                    metrics.weight = profile.weight
+
+                    if metrics.bloodPressureSystolic == 0 {
+                        metrics.bloodPressureSystolic = profile.manualSystolicBP
+                    }
+                    if metrics.bloodPressureDiastolic == 0 {
+                        metrics.bloodPressureDiastolic = profile.manualDiastolicBP
+                    }
+                } else {
+                    print("No Health Profile found for this userId — prediction will use CoreMLService's built-in defaults.")
+                }
+            }
+
+            // If neither HealthKit nor a saved profile provided blood pressure,
+            // fall back to the training population's average rather than 0 —
+            // a literal 0 is a physiologically impossible reading, and would
+            // put the scaled input wildly outside anything the model was
+            // trained on. The population mean is the training-neutral value:
+            // it contributes zero deviation once standardized.
+            if metrics.bloodPressureSystolic == 0 {
+                metrics.bloodPressureSystolic = 126.67
+            }
+            if metrics.bloodPressureDiastolic == 0 {
+                metrics.bloodPressureDiastolic = 81.30
+            }
+
             print("Health metrics fetched:")
             print("  - Steps: \(metrics.steps)")
             print("  - Systolic BP: \(metrics.bloodPressureSystolic)")

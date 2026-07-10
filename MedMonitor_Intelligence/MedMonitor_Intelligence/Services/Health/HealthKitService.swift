@@ -44,6 +44,11 @@ final class HealthKitService: HealthKitServiceProtocol {
             throw HealthKitError.notAvailable
         }
 
+        print("Requesting HealthKit read access for \(readTypes.count) types:")
+        for type in readTypes {
+            print("  - \(type.identifier)")
+        }
+
         try await healthStore.requestAuthorization(toShare: [], read: readTypes)
     }
 

@@ -60,12 +60,15 @@ struct MainMenuView: View {
                         }
                         .buttonStyle(.plain)
                         
-                        // Health Metrics Card (placeholder)
-                        NavigationLink(destination: Text("Health Metrics Coming Soon")) {
+                        // Health Profile Card
+                        NavigationLink(destination: HealthProfileView(
+                            healthProfileRepository: container.healthProfileRepository,
+                            authService: container.authService
+                        )) {
                             MenuCardView(
                                 icon: "chart.line.uptrend.xyaxis",
-                                title: "Health Metrics",
-                                description: "View your daily health data and trends",
+                                title: "Health Profile",
+                                description: "Enter blood pressure, cholesterol, and other health data",
                                 color: .blue
                             )
                         }

@@ -207,6 +207,14 @@ final class AuthenticationService: AuthServiceProtocol {
         userDefaults.removeObject(forKey: SessionKey.lastActiveDate)
         userDefaults.removeObject(forKey: SessionKey.currentUserID)
     }
+
+    // Returns the currently signed-in user's ID, or nil if no session is active. This was needed for debug purposes.
+    func currentUserId() -> UUID? {
+        guard let uuidString = userDefaults.string(forKey: SessionKey.currentUserID) else {
+            return nil
+        }
+        return UUID(uuidString: uuidString)
+    }
     
     //  - Private Helpers
     
