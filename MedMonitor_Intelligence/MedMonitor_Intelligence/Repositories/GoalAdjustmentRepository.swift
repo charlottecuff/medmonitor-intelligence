@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import CoreData
+
 final class GoalAdjustmentRepository {
     
     private let persistenceService: PersistenceService
