@@ -74,16 +74,23 @@ struct MainMenuView: View {
                         }
                         .buttonStyle(.plain)
                         
-                        // Medication Card (placeholder)
-                        NavigationLink(destination: Text("Medications Coming Soon")) {
+                        // Step Goal Card
+                        NavigationLink(destination: StepGoalView(
+                            stepGoalRepository: container.stepGoalRepository,
+                            goalAdjustmentRepository: container.goalAdjustmentRepository,
+                            analysisService: StepGoalAnalysisService(),
+                            healthKitService: container.healthKitService,
+                            authService: container.authService
+                        )) {
                             MenuCardView(
-                                icon: "pills.fill",
-                                title: "Medications",
-                                description: "Manage your medication schedule",
+                                icon: "figure.walk",
+                                title: "Step Goal",
+                                description: "Track your daily steps and adaptive goal",
                                 color: .green
                             )
                         }
                         .buttonStyle(.plain)
+
                         
                         // Settings Card (placeholder)
                         NavigationLink(destination: Text("Settings Coming Soon")) {

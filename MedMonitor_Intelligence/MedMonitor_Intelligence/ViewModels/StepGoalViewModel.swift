@@ -97,7 +97,11 @@ final class StepGoalViewModel: ObservableObject {
             adjustmentHistory = goalAdjustmentRepository.fetchHistory(for: userId)
 
         } catch {
-            errorMessage = "Failed to load step goal: \(error.localizedDescription)"
+            // HealthKit deliberately doesn't let apps distinguish "permission
+            // denied" from "not yet determined" from other read failures, so
+            // one actionable message covering all cases is more honest than
+            // guessing at the exact cause from the error text.
+            errorMessage = "Couldn't load your step data. Make sure Health access is enabled for MedMonitor in Settings → Health → Data Access & Devices, or tap Connect Health Data from the main menu."
         }
 
         isLoading = false

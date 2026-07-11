@@ -163,5 +163,25 @@ extension DependencyContainer {
             authService: authService
         )
     }
+    
+    var stepGoalRepository: StepGoalRepository {
+        StepGoalRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+
+    var goalAdjustmentRepository: GoalAdjustmentRepository {
+        GoalAdjustmentRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+
+    func makeStepGoalViewModel() -> StepGoalViewModel {
+        StepGoalViewModel(
+            stepGoalRepository: stepGoalRepository,
+            goalAdjustmentRepository: goalAdjustmentRepository,
+            analysisService: StepGoalAnalysisService(),
+            healthKitService: healthKitService,
+            authService: authService
+        )
+    }
 }
+
+
 

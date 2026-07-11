@@ -126,7 +126,7 @@ struct GoalAdjustment: Identifiable, Codable {
 
 // - Adjustment Reasons
 // Why the ML algorithm changed your goal
-enum AdjustmentReason: String, Codable {
+enum AdjustmentReason: String, Codable, Equatable {
     case highAchievement = "high_achievement"
     case lowAchievement = "low_achievement"
     case increasedConsistency = "increased_consistency"  // Behavior is predictable

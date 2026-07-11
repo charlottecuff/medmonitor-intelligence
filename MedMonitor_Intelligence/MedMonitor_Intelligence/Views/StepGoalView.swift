@@ -9,6 +9,7 @@ import SwiftUI
 
 struct StepGoalView: View {
     @StateObject private var viewModel: StepGoalViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     init(
         stepGoalRepository: StepGoalRepository,
@@ -51,6 +52,14 @@ struct StepGoalView: View {
         .navigationTitle("Step Goal")
         .task {
             await viewModel.refresh()
+        }
+        .refreshable {
+            await viewModel.refresh()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await viewModel.refresh() }
+            }
         }
     }
 }
