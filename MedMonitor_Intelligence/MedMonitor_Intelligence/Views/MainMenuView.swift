@@ -60,6 +60,20 @@ struct MainMenuView: View {
                         }
                         .buttonStyle(.plain)
                         
+                        // Symptom Log Card
+                        NavigationLink(destination: SymptomLogView(
+                            symptomRepository: container.symptomRepository,
+                            authService: container.authService
+                        )) {
+                            MenuCardView(
+                                icon: "stethoscope",
+                                title: "Symptoms",
+                                description: "Log symptoms and view your history",
+                                color: .purple
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        
                         // Health Profile Card
                         NavigationLink(destination: HealthProfileView(
                             healthProfileRepository: container.healthProfileRepository,

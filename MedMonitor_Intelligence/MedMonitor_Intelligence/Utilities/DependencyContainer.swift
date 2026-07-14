@@ -146,17 +146,6 @@ extension DependencyContainer {
         RiskAnalysisService(riskRepository: riskRepository)
     }
 
-    func makeRiskPredictionViewModel() -> RiskPredictionViewModel {
-        RiskPredictionViewModel(
-            mlService: mlService,
-            riskAnalysisService: riskAnalysisService,
-            healthRepository: healthRepository,
-            riskRepository: riskRepository,
-            healthProfileRepository: healthProfileRepository,
-            authService: authService
-        )
-    }
-
     func makeHealthProfileViewModel() -> HealthProfileViewModel {
         HealthProfileViewModel(
             healthProfileRepository: healthProfileRepository,
@@ -181,6 +170,25 @@ extension DependencyContainer {
             authService: authService
         )
     }
+    
+    var symptomRepository: SymptomRepository {
+        SymptomRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+    
+    func makeRiskPredictionViewModel() -> RiskPredictionViewModel {
+        RiskPredictionViewModel(
+            mlService: mlService,
+            riskAnalysisService: riskAnalysisService,
+            healthRepository: healthRepository,
+            riskRepository: riskRepository,
+            healthProfileRepository: healthProfileRepository,
+            authService: authService,
+            symptomRepository: symptomRepository,
+            correlationService: SymptomRiskCorrelationService()
+        )
+    }
+
+
 }
 
 

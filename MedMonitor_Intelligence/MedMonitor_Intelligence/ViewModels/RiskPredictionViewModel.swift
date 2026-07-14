@@ -18,6 +18,9 @@ final class RiskPredictionViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     @Published var showSuccess: Bool = false
+    @Published var nearbySymptoms: [Symptom] = []
+
+
     
     //  - Dependencies
     private let mlService: MLServiceProtocol
@@ -26,6 +29,8 @@ final class RiskPredictionViewModel: ObservableObject {
     private let riskRepository: RiskRepository
     private let healthProfileRepository: HealthProfileRepository
     private let authService: AuthServiceProtocol
+    private let symptomRepository: SymptomRepository
+    private let correlationService: SymptomRiskCorrelationService
 
     // - Initialization
     init(
@@ -34,7 +39,9 @@ final class RiskPredictionViewModel: ObservableObject {
         healthRepository: HealthRepository,
         riskRepository: RiskRepository,
         healthProfileRepository: HealthProfileRepository,
-        authService: AuthServiceProtocol
+        authService: AuthServiceProtocol,
+        symptomRepository: SymptomRepository,
+        correlationService: SymptomRiskCorrelationService
     ) {
         self.mlService = mlService
         self.riskAnalysisService = riskAnalysisService
@@ -42,6 +49,8 @@ final class RiskPredictionViewModel: ObservableObject {
         self.riskRepository = riskRepository
         self.healthProfileRepository = healthProfileRepository
         self.authService = authService
+        self.symptomRepository = symptomRepository
+        self.correlationService = correlationService
     }
     
     // - Generate Risk Prediction
@@ -118,6 +127,8 @@ final class RiskPredictionViewModel: ObservableObject {
             
             // Step 5: Update UI
             currentRisk = riskScore
+            let recentSymptoms = symptomRepository.fetchHistory(for: riskScore.userId, limit: 200)
+            nearbySymptoms = correlationService.nearbySymptoms(for: riskScore, in: recentSymptoms)
             showSuccess = true
             
             print(" Risk prediction complete!")

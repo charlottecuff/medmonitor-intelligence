@@ -22,7 +22,19 @@ struct RiskDashboardView: View {
                     
                     // Top Risk Factors
                     RiskFactorsListView(factors: risk.topRiskFactors)
-                    
+
+                    if !viewModel.nearbySymptoms.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Symptoms Logged Nearby")
+                                .font(.title2)
+                                .fontWeight(.bold)
+
+                            ForEach(viewModel.nearbySymptoms) { symptom in
+                                SymptomRowView(symptom: symptom)
+                            }
+                        }
+                    }
+
                 } else {
                     // No prediction yet
                     EmptyStateView()
@@ -152,7 +164,7 @@ struct CurrentRiskCardView: View {
 
 struct RiskFactorsListView: View {
     let factors: [RiskFactor]
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Top Risk Factors")
