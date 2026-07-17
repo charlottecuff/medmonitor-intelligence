@@ -20,9 +20,18 @@ protocol KeychainServiceProtocol {
     func delete(key: String) -> Bool
 }
 
+// - Notification Protocol
+// Wraps UNUserNotificationCenter so the user can recieve medication reminders.
+protocol NotificationServiceProtocol {
+    func requestPermission() async throws -> Bool
+    func scheduleReminders(for medication: Medication) async
+    func cancelReminders(for medicationId: UUID)
+}
+
+
 //  - Biometric Protocol
 // Using Apples LocalAuthentication framework, we can implement biometric authentication to enhance
-//  the security of our app.
+//  the security of the app.
 protocol BiometricServiceProtocol {
     var isAvailable: Bool { get }
     var biometricType: String { get }
@@ -73,41 +82,46 @@ final class DependencyContainer: ObservableObject {
     let authService: AuthServiceProtocol
     let healthKitService: HealthKitServiceProtocol
     let persistenceService: PersistenceServiceProtocol
+    let notificationService: NotificationServiceProtocol
 
     init(
         keychainService: KeychainServiceProtocol,
         biometricService: BiometricServiceProtocol,
         authService: AuthServiceProtocol,
         healthKitService: HealthKitServiceProtocol,
-        persistenceService: PersistenceServiceProtocol
+        persistenceService: PersistenceServiceProtocol,
+        notificationService: NotificationServiceProtocol
     ) {
         self.keychainService = keychainService
         self.biometricService = biometricService
         self.authService = authService
         self.healthKitService = healthKitService
         self.persistenceService = persistenceService
+        self.notificationService = notificationService
     }
 
     // - Shared Instance: is a singleton instance of the DependencyContainer that can be accessed throughout the app.
-    // there is only one exists 
+    // there is only one exists
     static let shared: DependencyContainer = {
         let keychain = KeychainManager()
         let biometric = BiometricAuthService()
         let persistence = PersistenceService()
         let healthKit = HealthKitService()
+        let notifications = NotificationService()
         let userRepo = UserRepository(persistenceService: persistence)
         let auth = AuthenticationService(
             keychainService: keychain,
             biometricService: biometric,
             userRepository: userRepo
         )
-        
+
         return DependencyContainer(
             keychainService: keychain,
             biometricService: biometric,
             authService: auth,
             healthKitService: healthKit,
-            persistenceService: persistence
+            persistenceService: persistence,
+            notificationService: notifications
         )
     }()
 
