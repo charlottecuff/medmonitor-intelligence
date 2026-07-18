@@ -47,6 +47,7 @@ protocol AuthServiceProtocol {
     func signOut()
     func isSessionValid() -> Bool
     func currentUserId() -> UUID?
+    func lastSignedInEmail() -> String?
 }
 
 // - HealthKit Protocol
@@ -202,6 +203,17 @@ extension DependencyContainer {
         )
     }
 
+    var medicationRepository: MedicationRepository {
+        MedicationRepository(persistenceService: persistenceService as! PersistenceService)
+    }
+
+    func makeMedicationViewModel() -> MedicationViewModel {
+        MedicationViewModel(
+            medicationRepository: medicationRepository,
+            notificationService: notificationService,
+            authService: authService
+        )
+    }
 
 }
 

@@ -13,9 +13,12 @@ struct RiskDashboardView: View {
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
-        ScrollView {
+        ZStack {
+            MedMonitorBlurBackground()
+                .ignoresSafeArea()
+
+            ScrollView {
             VStack(spacing: 24) {
-                
                 // Current Risk Card
                 if let risk = viewModel.currentRisk {
                     CurrentRiskCardView(risk: risk)
@@ -57,7 +60,11 @@ struct RiskDashboardView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
+                    .background(Color.white.opacity(0.15))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                    )
                     .foregroundColor(.white)
                     .cornerRadius(12)
                 }
@@ -74,9 +81,20 @@ struct RiskDashboardView: View {
                 
             }
             .padding()
+            }
         }
-        .navigationTitle("CVD Risk Assessment")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color(red: 0.3, green: 0.6, blue: 0.95), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("CVD Risk Assessment")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+            }
+        }
         .task {
             await viewModel.loadRiskHistory()
         }
@@ -220,15 +238,16 @@ struct EmptyStateView: View {
         VStack(spacing: 16) {
             Image(systemName: "heart.text.square")
                 .font(.system(size: 60))
-                .foregroundColor(.gray)
+                .foregroundColor(.white)
             
             Text("No Risk Assessment Yet")
                 .font(.title2)
+                .foregroundColor(.white)
                 .fontWeight(.semibold)
             
             Text("Tap the button below to generate your cardiovascular risk assessment based on your health data.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
         }

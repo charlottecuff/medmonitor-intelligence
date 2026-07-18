@@ -14,7 +14,7 @@ struct SessionSwitchView: View {
 
     var body: some View {
         if session.isSignedIn {
-            MainMenuView()
+            MainTabView()
         } else {
             LogoutView()
         }

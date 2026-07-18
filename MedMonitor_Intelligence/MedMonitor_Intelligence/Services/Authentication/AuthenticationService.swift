@@ -44,7 +44,9 @@ enum AuthError: LocalizedError {
 private enum SessionKey {
     static let lastActiveDate = "com.medmonitor.lastActiveDate"
     static let currentUserID = "com.medmonitor.currentUserID"
+    static let lastSignedInEmail = "com.medmonitor.lastSignedInEmail"
 }
+
 
 private enum SessionTimeout {
     static let seconds: TimeInterval = 300 // 5 minutes
@@ -125,7 +127,14 @@ final class AuthenticationService: AuthServiceProtocol {
         
         // 7. Update session
         updateSession(userID: user.id)
+        userDefaults.set(email, forKey: SessionKey.lastSignedInEmail)
+
     }
+    
+    func lastSignedInEmail() -> String? {
+        userDefaults.string(forKey: SessionKey.lastSignedInEmail)
+    }
+
     
     //  - Sign In
     
