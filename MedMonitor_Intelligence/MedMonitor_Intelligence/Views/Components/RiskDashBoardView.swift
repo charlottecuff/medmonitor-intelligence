@@ -24,7 +24,8 @@ struct RiskDashboardView: View {
                     CurrentRiskCardView(risk: risk)
                     
                     // Top Risk Factors
-                    RiskFactorsListView(factors: risk.topRiskFactors)
+                    RiskFactorsListView(factors: risk.topRiskFactors, riskLevel: risk.riskLevel)
+
 
                     if !viewModel.nearbySymptoms.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -55,17 +56,18 @@ struct RiskDashboardView: View {
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                         } else {
                             Image(systemName: "heart.text.square.fill")
+                           
                             Text("Generate Risk Assessment")
                         }
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.white.opacity(0.15))
+                    .background(Color(red: 0.94, green: 0.26, blue: 0.47))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                            .stroke(Color(red: 0.94, green: 0.26, blue: 0.47), lineWidth: 1)
                     )
-                    .foregroundColor(.white)
+                    .foregroundColor(Color.white)
                     .cornerRadius(12)
                 }
                 .disabled(viewModel.isLoading)
@@ -122,12 +124,13 @@ struct CurrentRiskCardView: View {
             // Risk Level
             Text(risk.riskLevel.rawValue + " Risk")
                 .font(.title2)
+                .foregroundColor(.white)
                 .fontWeight(.semibold)
             
             // Confidence
             Text("Confidence: \(Int(risk.confidence * 100))%")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.white)
             
             // Trend (if available)
             if let trend = risk.trend {
@@ -136,6 +139,8 @@ struct CurrentRiskCardView: View {
                     Text(trend.rawValue)
                     if let change = risk.changePercentage {
                         Text("(\(String(format: "%.1f", abs(change)))%)")
+                            .foregroundColor(.white)
+                            .fontWeight(.bold)
                     }
                 }
                 .foregroundColor(trendColor)
@@ -145,13 +150,22 @@ struct CurrentRiskCardView: View {
         }
         .padding(32)
         .frame(maxWidth: .infinity)
-        .background(riskColor.opacity(0.1))
+        .background(riskColorBackground.opacity(0.5))
         .cornerRadius(20)
     }
     
     var riskColor: Color {
         switch risk.riskLevel {
         case .low: return .green
+        case .medium: return .yellow
+        case .high: return .orange
+        case .critical: return .red
+        }
+    }
+    
+    var riskColorBackground: Color {
+        switch risk.riskLevel {
+        case .low: return Color(red: 0/255, green: 66/255, blue: 37/255)
         case .medium: return .yellow
         case .high: return .orange
         case .critical: return .red
@@ -170,9 +184,9 @@ struct CurrentRiskCardView: View {
     var trendColor: Color {
         switch risk.trend {
         case .improving: return .green
-        case .stable: return .gray
+        case .stable: return .white
         case .worsening: return .red
-        case .none: return .gray
+        case .none: return .white
         }
     }
 }
@@ -182,11 +196,22 @@ struct CurrentRiskCardView: View {
 
 struct RiskFactorsListView: View {
     let factors: [RiskFactor]
+    let riskLevel: RiskLevel
+
+    var riskColorBackground: Color {
+        switch riskLevel {
+        case .low: return Color(red: 0/255, green: 66/255, blue: 37/255)
+        case .medium: return .yellow
+        case .high: return .orange
+        case .critical: return .red
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Top Risk Factors")
+            Text("Top Contributing Factors")
                 .font(.title2)
+                .foregroundColor(.white)
                 .fontWeight(.bold)
             
             ForEach(factors) { factor in
@@ -198,7 +223,7 @@ struct RiskFactorsListView: View {
                         Spacer()
                         Text(String(format: "%.1f", factor.value))
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.white)
                     }
                     
                     // Impact bar
@@ -213,20 +238,34 @@ struct RiskFactorsListView: View {
                     // Recommendation
                     Text(factor.recommendation)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.white)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding()
-                .background(Color.gray.opacity(0.1))
+                .background(riskBackground(factor.impact).opacity(0.5))
                 .cornerRadius(12)
             }
         }
     }
-    
+
     func impactColor(_ impact: Double) -> Color {
         if impact > 0.2 { return .red }
-        if impact > 0 { return .orange }
+        if impact > 0.1 { return .orange }
+        if impact > 0 { return .yellow }
         return .green
+    }
+
+    func riskBackground(_ impact: Double) -> Color {
+        if impact > 0.2 {
+            return Color(red: 90/255, green: 20/255, blue: 20/255)
+        }
+        if impact > 0.1 {
+            return Color(red: 140/255, green: 70/255, blue: 0/255)
+        }
+        if impact > 0 {
+            return Color(red: 120/255, green: 105/255, blue: 0/255)
+        }
+        return Color(red: 0/255, green: 66/255, blue: 37/255)
     }
 }
 
@@ -236,9 +275,14 @@ struct RiskFactorsListView: View {
 struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "heart.text.square")
-                .font(.system(size: 60))
-                .foregroundColor(.white)
+            //Image(systemName: "heart.text.square")
+                //.font(.system(size: 60))
+                //.foregroundColor(.white)
+            Image("LogoSymbol")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 220, maxHeight: 220)
+                .padding(.top, 20)
             
             Text("No Risk Assessment Yet")
                 .font(.title2)

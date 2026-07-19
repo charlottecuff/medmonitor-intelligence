@@ -23,18 +23,39 @@ struct MedMonitorBlurBackground: View {
                
             )
             .ignoresSafeArea()
-            // Color(red: 0.3, green: 0.6, blue: 0.95)
-            //       .ignoresSafeArea()
-            GeometryReader { proxy in
-                Image("BlueBlurBackground")
+
+            //GeometryReader { proxy in
+                //Image("BlueBlurBackground")
+                    //.resizable()
+                    //.scaledToFill()
+                    //.frame(width: proxy.size.width, height: proxy.size.height)
+                    //.clipped()
+            //}
+            //.ignoresSafeArea()
+            //.opacity(0.25)
+            //.blendMode(.difference)
+
+            // Pill accent, softly blurred at the bottom of the screen
+            VStack {
+                Spacer()
+                Image("BackgroundPill")
+                    //.resizable()
+                    //.scaledToFit()
+                    //.frame(height: 220)
+                    //.blur(radius: 30)
+                    //.opacity(0.8)
+                    //.offset(y: 60)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                     .clipped()
+                    .contrast(1.5)
+                    .brightness(0.1)
+                    .saturation(1.2)
+                    .ignoresSafeArea()
+                    .opacity(0.25)
             }
             .ignoresSafeArea()
-            .opacity(0.25)
-            .blendMode(.difference)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

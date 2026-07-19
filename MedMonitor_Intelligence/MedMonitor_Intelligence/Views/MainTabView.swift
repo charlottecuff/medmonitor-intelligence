@@ -18,7 +18,11 @@ struct MainTabView: View {
     private let tabIcons = ["chart.bar.fill", "figure.walk", "waveform.path.ecg", "pills.fill", "gearshape.fill"]
 
     var body: some View {
-        Group {
+        ZStack {
+            MedMonitorBlurBackground()
+                .ignoresSafeArea()
+
+            Group {
                 switch selectedTab {
                 case 0:
                     NavigationStack {
@@ -65,6 +69,7 @@ struct MainTabView: View {
                             }
                     }
                 }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             pillTabBar
@@ -79,7 +84,7 @@ struct MainTabView: View {
                 } label: {
                     Image(systemName: tabIcons[index])
                         .font(.system(size: 18, weight: selectedTab == index ? .semibold : .regular))
-                        .foregroundColor(selectedTab == index ? Color(red: 122/255, green: 41/255, blue: 74/255) : Color.white.opacity(0.85))
+                        .foregroundColor(selectedTab == index ? Color(red: 0.2, green: 0.5, blue: 0.85) : Color.white.opacity(0.85))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
@@ -97,8 +102,8 @@ struct MainTabView: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(red: 155/255, green: 90/255, blue: 140/255),
-                            Color(red: 190/255, green: 110/255, blue: 150/255)
+                            Color(red: 0.94, green: 0.26, blue: 0.47),
+                            Color(red: 0.94, green: 0.26, blue: 0.47)
                         ],
                         startPoint: .leading,
                         endPoint: .trailing
