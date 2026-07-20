@@ -61,7 +61,13 @@ final class RiskPredictionViewModel: ObservableObject {
         showSuccess = false
         
         do {
-            // Step 1: Fetch today's health metrics
+            // Step 1: Make sure HealthKit read access has actually been
+            // granted. Without this, every query below comes back as
+            // HKError.errorNoData regardless of whether data exists —
+            // HealthKit deliberately can't tell us "denied" from "no data".
+            try? await healthRepository.requestPermissions()
+
+            // Step 2: Fetch today's health metrics
             print(" Fetching health metrics...")
             var metrics = try await healthRepository.fetchTodayMetrics()
 

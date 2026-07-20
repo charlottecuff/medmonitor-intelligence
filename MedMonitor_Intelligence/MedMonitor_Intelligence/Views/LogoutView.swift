@@ -14,8 +14,8 @@ struct LogoutView: View {
         NavigationStack {
             ZStack {
                 // Background
-                MedMonitorBackgroundPill()
-                
+                //MedMonitorBackgroundPill()
+                MedMonitorGradientBackground()
                 // Content
                 VStack(spacing: 30) {
                     Spacer()
@@ -40,7 +40,7 @@ struct LogoutView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
                                 .background(
-                                    Color(red: 0.94, green: 0.26, blue: 0.47)
+                                    Color(red: 219/225, green: 31/255, blue: 108/255)
                                 )
                                 .cornerRadius(30)
                         }
@@ -54,7 +54,8 @@ struct LogoutView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
                                 .background(
-                                    Color(red: 0.2, green: 0.5, blue: 0.85)
+                                    //Color(red: 0.2, green: 0.5, blue: 0.85)
+                                    Color(red: 0/255, green: 94/255, blue: 184/255)
                                 )
                                 .cornerRadius(30)
                         }

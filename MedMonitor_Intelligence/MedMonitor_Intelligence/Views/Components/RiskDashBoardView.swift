@@ -14,8 +14,12 @@ struct RiskDashboardView: View {
     
     var body: some View {
         ZStack {
-            MedMonitorBlurBackground()
+            //MedMonitorBlurBackground()
+            MedMonitorGradientBackground()
                 .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                MedMonitorTitleBar(title: "CVD Risk Assessment")
 
             ScrollView {
             VStack(spacing: 24) {
@@ -62,7 +66,7 @@ struct RiskDashboardView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color(red: 0.94, green: 0.26, blue: 0.47))
+                    .background(Color(red: 0.94, green: 0.26, blue: 0.47)) // pink!
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
                             .stroke(Color(red: 0.94, green: 0.26, blue: 0.47), lineWidth: 1)
@@ -84,17 +88,6 @@ struct RiskDashboardView: View {
             }
             .padding()
             }
-        }
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Color(red: 0.3, green: 0.6, blue: 0.95), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("CVD Risk Assessment")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundColor(.white)
             }
         }
         .task {

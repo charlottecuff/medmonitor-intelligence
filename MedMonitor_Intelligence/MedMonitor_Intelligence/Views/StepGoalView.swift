@@ -28,28 +28,37 @@ struct StepGoalView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                if viewModel.isLoading && viewModel.progress == nil {
-                    ProgressView("Loading your step goal...")
-                        .padding(.top, 80)
-                } else if let error = viewModel.errorMessage, viewModel.progress == nil {
-                    ErrorStateView(message: error)
-                } else if let progress = viewModel.progress {
-                    StepProgressCardView(progress: progress)
+        ZStack {
+            //MedMonitorBlurBackground()
+            MedMonitorGradientBackground()
+                .ignoresSafeArea()
 
-                    if let adjustment = viewModel.latestAdjustment {
-                        AdjustmentBannerView(adjustment: adjustment)
-                    }
+            VStack(spacing: 0) {
+                MedMonitorTitleBar(title: "Step Goal")
 
-                    if !viewModel.adjustmentHistory.isEmpty {
-                        AdjustmentHistoryView(history: viewModel.adjustmentHistory)
+                ScrollView {
+                    VStack(spacing: 24) {
+                        if viewModel.isLoading && viewModel.progress == nil {
+                            ProgressView("Loading your step goal...")
+                                .padding(.top, 80)
+                        } else if let error = viewModel.errorMessage, viewModel.progress == nil {
+                            ErrorStateView(message: error)
+                        } else if let progress = viewModel.progress {
+                            StepProgressCardView(progress: progress)
+
+                            if let adjustment = viewModel.latestAdjustment {
+                                AdjustmentBannerView(adjustment: adjustment)
+                            }
+
+                            if !viewModel.adjustmentHistory.isEmpty {
+                                AdjustmentHistoryView(history: viewModel.adjustmentHistory)
+                            }
+                        }
                     }
+                    .padding()
                 }
             }
-            .padding()
         }
-        .navigationTitle("Step Goal")
         .task {
             await viewModel.refresh()
         }
@@ -67,28 +76,11 @@ struct StepGoalView: View {
 //By default that arc starts at the 3 o'clock position and goes clockwise
 // this logic was adapted using this tutorial YouTube  https://www.youtube.com/watch?v=ikoS43QtLYE&themeRefresh=1 
 struct StepProgressCardView: View {
+    
     let progress: StepProgress
 
     var body: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .stroke(Color.gray.opacity(0.2), lineWidth: 16)
-                Circle()
-                    .trim(from: 0, to: min(progress.percentComplete / 100, 1.0))
-                    .stroke(progress.isGoalMet ? Color.green : Color.blue, style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                VStack {
-                    Text("\(progress.todaySteps)")
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
-                    Text("of \(progress.goalSteps) steps")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-            }
-            .frame(width: 180, height: 180)
-            .padding(.top, 16)
-
             if progress.isGoalMet {
                 Label("Goal achieved today!", systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green)
@@ -96,8 +88,32 @@ struct StepProgressCardView: View {
             } else {
                 Text("\(progress.stepsRemaining) steps to go")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.white)
             }
+            ZStack {
+                
+                Circle()
+                    .stroke(Color.white.opacity(0.2), lineWidth: 16)
+                Circle()
+                    .trim(from: 0, to: min(progress.percentComplete / 100, 1.0))
+                    .stroke(progress.isGoalMet ? Color.green : Color(red: 219/225, green: 31/255, blue: 108/255), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack {
+                    Image("LogoSymbol").resizable()
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 180, maxHeight: 180)
+                   
+                }
+            }
+            .frame(width: 220, height: 220)
+            .padding(.top, 16)
+            Text("\(progress.todaySteps)")
+                .font(.system(size: 36, weight: .bold, design: .rounded))
+            Text("of \(progress.goalSteps) steps")
+                .font(.caption)
+                .foregroundColor(.white)
+           
 
             if progress.winnignStreak > 0 {
                 HStack {
@@ -110,7 +126,7 @@ struct StepProgressCardView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color.gray.opacity(0.05))
+        .background(.ultraThinMaterial)
         .cornerRadius(20)
     }
 }
@@ -122,16 +138,16 @@ struct AdjustmentBannerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Goal Updated", systemImage: "arrow.up.arrow.down.circle.fill")
                 .font(.headline)
-                .foregroundColor(.blue)
+                .foregroundColor(Color(red: 0.94, green: 0.26, blue: 0.47))
             Text(adjustment.summary)
                 .font(.subheadline)
             Text(adjustment.reason.explanation)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.white)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.blue.opacity(0.08))
+        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.08))
         .cornerRadius(12)
     }
 }
@@ -144,6 +160,7 @@ struct AdjustmentHistoryView: View {
             Text("Adjustment History")
                 .font(.title3)
                 .fontWeight(.bold)
+                .foregroundColor(Color(red: 0.94, green: 0.26, blue: 0.47))
 
             ForEach(history) { adjustment in
                 VStack(alignment: .leading, spacing: 4) {
@@ -151,17 +168,18 @@ struct AdjustmentHistoryView: View {
                         Text("\(adjustment.previousGoal) → \(adjustment.newGoal) steps")
                             .font(.subheadline)
                             .fontWeight(.semibold)
+                            .foregroundColor(.white)
                         Spacer()
                         Text(adjustment.date.formatted(date: .abbreviated, time: .omitted))
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.white)
                     }
                     Text(adjustment.reason.explanation)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.white)
                 }
                 .padding()
-                .background(Color.gray.opacity(0.05))
+                .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.45))
                 .cornerRadius(12)
             }
         }

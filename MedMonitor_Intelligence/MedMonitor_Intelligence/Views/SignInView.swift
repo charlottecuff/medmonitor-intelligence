@@ -23,7 +23,8 @@ struct SignInView: View {
     var body: some View {
         ZStack {
             // Background
-            MedMonitorBackgroundPill()
+            //MedMonitorBackgroundPill()
+            MedMonitorGradientBackground()
             
             VStack(spacing: 30) {
                 
@@ -39,30 +40,37 @@ struct SignInView: View {
                     
                     // Email field
                     Text("Email Address")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.white)
                     
-                    TextField("email", text: $viewModel.email)
+                    //TextField("medmonitor@example.com", text: $viewModel.email)
+                        //.keyboardType(.emailAddress)
+                        //.autocapitalization(.none)
+                        //.autocorrectionDisabled()
+                        //.padding()
+                        //.frame(height: 50)
+                        //.background(Color.white)
+                        //.foregroundColor(.black)
+                        //.cornerRadius(12)
+                    MedMonitorPlaceholderTextField(placeholder: "MedMonitor@email.com", text: $viewModel.email)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
-                        .autocorrectionDisabled()
-                        .padding()
-                        .frame(height: 50)
-                        .background(Color.white)
-                        .foregroundColor(.black)
-                        .cornerRadius(12)
                     
                     // Password field
+                    // Password field
                     Text("Password")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.white)
                     
-                    SecureField("password", text: $viewModel.password)
-                        .padding()
-                        .frame(height: 50)
-                        .background(Color.white)
-                        .foregroundColor(Color.black)
-                        .cornerRadius(12)
+                    MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true)
+
+                    
+                    //SecureField("password", text: $viewModel.password)
+                        //.padding()
+                        //.frame(height: 50)
+                        //.background(Color.white)
+                        //.foregroundColor(Color.black)
+                        //.cornerRadius(12)
                     
                     // Sign In Button (Pink)
                     Button(action: { viewModel.signIn() }) {
@@ -70,6 +78,14 @@ struct SignInView: View {
                             ProgressView()
                         } else {
                             Text("Sign In")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 55)
+                                .background(
+                                    Color(red: 219/225, green: 31/255, blue: 108/255)
+                                )
+                                .cornerRadius(30)
                         }
                     }
                     .padding(.top, 8)
@@ -80,8 +96,8 @@ struct SignInView: View {
                             // Handle forgot password
                         }) {
                             Text("Forgot password?")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.white)
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
                                 .underline()
                         }
                         
@@ -91,8 +107,8 @@ struct SignInView: View {
                             // Navigate to Register
                         }) {
                             Text("Register")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.white)
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
                                 .underline()
                         }
                     }

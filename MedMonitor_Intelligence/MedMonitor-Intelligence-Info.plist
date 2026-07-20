@@ -6,5 +6,9 @@
 	<array>
 		<dict/>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>MedMonitor reads your steps, heart rate, and other health data to calculate your cardiovascular disease risk.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>MedMonitor does not write to Health data. This permission is required by HealthKit even for read-only access.</string>
 </dict>
 </plist>

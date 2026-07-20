@@ -23,62 +23,73 @@ struct MedicationView: View {
     }
 
     var body: some View {
-        List {
-            Section("Add Medication") {
-                TextField("Name", text: $viewModel.name)
-                TextField("Dosage (e.g. 10mg)", text: $viewModel.dosage)
-
-                DatePicker("Time", selection: $viewModel.newTime, displayedComponents: .hourAndMinute)
-                Button("Add Time") {
-                    viewModel.addTime()
-                }
-
-                if !viewModel.scheduledTimes.isEmpty {
-                    ForEach(Array(viewModel.scheduledTimes.enumerated()), id: \.offset) { _, components in
-                        Text(Medication.timeLabel(for: components))
+        ZStack {
+            
+            MedMonitorBlurBackground()
+                .ignoresSafeArea()
+            VStack(spacing: 0) {
+                MedMonitorTitleBar(title: "Medications")
+                
+                
+                
+                List {
+                    Section("Add Medication") {
+                        TextField("Name", text: $viewModel.name)
+                        TextField("Dosage (e.g. 10mg)", text: $viewModel.dosage)
+                        
+                        DatePicker("Time", selection: $viewModel.newTime, displayedComponents: .hourAndMinute)
+                        Button("Add Time") {
+                            viewModel.addTime()
+                        }
+                        
+                        if !viewModel.scheduledTimes.isEmpty {
+                            ForEach(Array(viewModel.scheduledTimes.enumerated()), id: \.offset) { _, components in
+                                Text(Medication.timeLabel(for: components))
+                            }
+                            .onDelete { offsets in
+                                viewModel.removeTime(at: offsets)
+                            }
+                        }
+                        
+                        TextField("Notes (optional)", text: $viewModel.notes, axis: .vertical)
+                            .lineLimit(2...4)
+                        
+                        Button("Save Medication") {
+                            Task { await viewModel.saveMedication() }
+                        }
                     }
-                    .onDelete { offsets in
-                        viewModel.removeTime(at: offsets)
+                    
+                    if let errorMessage = viewModel.errorMessage {
+                        Text(errorMessage)
+                            .foregroundColor(.red)
+                    }
+                    
+                    Section("Your Medications") {
+                        if viewModel.medications.isEmpty {
+                            Text("No medications added yet.")
+                                .foregroundColor(.secondary)
+                        } else {
+                            ForEach(viewModel.medications) { medication in
+                                MedicationRowView(
+                                    medication: medication,
+                                    adherence: viewModel.adherencePercentages[medication.id] ?? 0,
+                                    onTaken: { viewModel.logDose(for: medication, status: .taken) },
+                                    onMissed: { viewModel.logDose(for: medication, status: .missed) }
+                                )
+                            }
+                        }
                     }
                 }
-
-                TextField("Notes (optional)", text: $viewModel.notes, axis: .vertical)
-                    .lineLimit(2...4)
-
-                Button("Save Medication") {
-                    Task { await viewModel.saveMedication() }
-                }
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-            }
-
-            Section("Your Medications") {
-                if viewModel.medications.isEmpty {
-                    Text("No medications added yet.")
-                        .foregroundColor(.secondary)
-                } else {
-                    ForEach(viewModel.medications) { medication in
-                        MedicationRowView(
-                            medication: medication,
-                            adherence: viewModel.adherencePercentages[medication.id] ?? 0,
-                            onTaken: { viewModel.logDose(for: medication, status: .taken) },
-                            onMissed: { viewModel.logDose(for: medication, status: .missed) }
-                        )
+                    .scrollContentBackground(.hidden)
+                    .task {
+                        viewModel.loadMedications()
                     }
-                }
+                    .alert("Saved", isPresented: $viewModel.isSaved) {
+                        Button("OK") { }
+                    } message: {
+                        Text("Your medication has been added.")
+                    }
             }
-        }
-        .navigationTitle("Medications")
-        .task {
-            viewModel.loadMedications()
-        }
-        .alert("Saved", isPresented: $viewModel.isSaved) {
-            Button("OK") { }
-        } message: {
-            Text("Your medication has been added.")
         }
     }
 }

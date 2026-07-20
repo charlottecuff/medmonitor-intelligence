@@ -18,52 +18,61 @@ struct SymptomLogView: View {
     }
 
     var body: some View {
-        List {
-            Section("Log a Symptom") {
-                Picker("Type", selection: $viewModel.selectedType) {
-                    ForEach(SymptomType.allCases, id: \.self) { type in
-                        Text(type.displayName).tag(type)
+        ZStack {
+            MedMonitorBlurBackground()
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                MedMonitorTitleBar(title: "Symptoms")
+
+                List {
+                    Section("Log a Symptom") {
+                        Picker("Type", selection: $viewModel.selectedType) {
+                            ForEach(SymptomType.allCases, id: \.self) { type in
+                                Text(type.displayName).tag(type)
+                            }
+                        }
+
+                        Stepper(
+                            "Severity: \(viewModel.severity) (\(Symptom.severityLabel(for: viewModel.severity)))",
+                            value: $viewModel.severity,
+                            in: 1...5
+                        )
+
+                        TextField("Notes (optional)", text: $viewModel.note, axis: .vertical)
+                            .lineLimit(3...6)
+
+                        Button("Log Symptom") {
+                            viewModel.logSymptom()
+                        }
+                    }
+
+                    if let errorMessage = viewModel.errorMessage {
+                        Text(errorMessage)
+                            .foregroundColor(.red)
+                    }
+
+                    Section("History") {
+                        if viewModel.symptomHistory.isEmpty {
+                            Text("No symptoms logged yet.")
+                                .foregroundColor(.secondary)
+                        } else {
+                            ForEach(viewModel.symptomHistory) { symptom in
+                                SymptomRowView(symptom: symptom)
+                            }
+                        }
                     }
                 }
-
-                Stepper(
-                    "Severity: \(viewModel.severity) (\(Symptom.severityLabel(for: viewModel.severity)))",
-                    value: $viewModel.severity,
-                    in: 1...5
-                )
-
-                TextField("Notes (optional)", text: $viewModel.note, axis: .vertical)
-                    .lineLimit(3...6)
-
-                Button("Log Symptom") {
-                    viewModel.logSymptom()
+                .scrollContentBackground(.hidden)
+                .task {
+                    viewModel.loadHistory()
+                }
+                .alert("Logged", isPresented: $viewModel.isSaved) {
+                    Button("OK") { }
+                } message: {
+                    Text("Your symptom has been recorded.")
                 }
             }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .foregroundColor(.red)
-            }
-
-            Section("History") {
-                if viewModel.symptomHistory.isEmpty {
-                    Text("No symptoms logged yet.")
-                        .foregroundColor(.secondary)
-                } else {
-                    ForEach(viewModel.symptomHistory) { symptom in
-                        SymptomRowView(symptom: symptom)
-                    }
-                }
-            }
-        }
-        .navigationTitle("Symptoms")
-        .task {
-            viewModel.loadHistory()
-        }
-        .alert("Logged", isPresented: $viewModel.isSaved) {
-            Button("OK") { }
-        } message: {
-            Text("Your symptom has been recorded.")
         }
     }
 }

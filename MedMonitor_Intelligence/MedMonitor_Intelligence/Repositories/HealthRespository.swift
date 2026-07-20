@@ -40,17 +40,27 @@ final class HealthRepository {
         async let distance = healthKitService.fetchWalkingRunningDistance()
         async let bp = healthKitService.fetchBP()
 
-        let (systolicBP, diastolicBP) = try await bp
+        // If a HealthKit type isn't authorized for reading, the query throws
+        // HKError.errorNoData rather than returning an empty result — this is
+        // intentional on Apple's part, so apps can't tell "access denied"
+        // apart from "no data recorded". We treat that failure as just
+        // missing data: default to 0 here rather than failing the entire
+        // metrics fetch. The ViewModel fills in the gaps afterward using the
+        // user's manually-entered profile values and population averages, from the
+        // health profile.
+        let bpResult = try? await bp
+        let systolicBP = bpResult?.systolic ?? 0
+        let diastolicBP = bpResult?.diastolic ?? 0
 
-        return try await HealthMetrics(
+        return await HealthMetrics(
             date: Date(),
-            steps: steps,
-            heartRate: heartRate,
-            hearRateVariability: hrv,
-            oxygenSaturation: spo2,
-            restingHeartRate: restingHR,
-            walkingHeartRateAverage: walkingHR,
-            walkingAndRunningDistance: distance,
+            steps: (try? await steps) ?? 0,
+            heartRate: (try? await heartRate) ?? 0,
+            hearRateVariability: (try? await hrv) ?? 0,
+            oxygenSaturation: (try? await spo2) ?? 0,
+            restingHeartRate: (try? await restingHR) ?? 0,
+            walkingHeartRateAverage: (try? await walkingHR) ?? 0,
+            walkingAndRunningDistance: (try? await distance) ?? 0,
             bloodPressureSystolic: systolicBP,
             bloodPressureDiastolic: diastolicBP
         )
@@ -77,7 +87,7 @@ final class HealthRepository {
 
     // - Fetch History
     // Returns cached historical metrics, sorted by date descending.
-    // Used by the risk trend chart on Day 4.
+    // Used by the risk trend chart.
     func fetchHistory(limit: Int = 30) -> [HealthMetrics] {
         let context = persistenceService.viewContext
         let request: NSFetchRequest<HealthMetricEntity> = HealthMetricEntity.fetchRequest()

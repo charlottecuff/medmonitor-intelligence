@@ -27,7 +27,7 @@ struct MainTabView: View {
                 case 0:
                     NavigationStack {
                         RiskDashboardView(viewModel: container.makeRiskPredictionViewModel())
-                            .navigationTitle("CVD Risk")
+                            //.navigationTitle("CVD Risk")
                             .navigationBarTitleDisplayMode(.inline)
                     }
                 case 1:
@@ -40,8 +40,6 @@ struct MainTabView: View {
                             healthKitService: container.healthKitService,
                             authService: container.authService
                         )
-                        .navigationTitle("Step Goal")
-                        .navigationBarTitleDisplayMode(.inline)
                     }
                 case 2:
                     HealthProfileView(

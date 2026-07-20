@@ -40,6 +40,13 @@ final class StepGoalViewModel: ObservableObject {
     }
     
     func refresh() async {
+        // Prevent overlapping calls: .task, .refreshable, and scenePhase
+        // becoming .active can all fire close together, and since this
+        // function awaits mid-way through, a second call could see "no
+        // goal for today yet" before the first call's save() commits —
+        // creating duplicate GoalAdjustment rows for the same day.
+        guard !isLoading else { return }
+
         guard let userId = authService.currentUserId() else {
             errorMessage = "You must be signed in to view your step goal."
             return
@@ -72,8 +79,13 @@ final class StepGoalViewModel: ObservableObject {
                 }
             }
 
-            // Step 2: update with real HealthKit steps
-            let realSteps = try await healthKitService.fetchTodaySteps()
+            // Step 2: update with real HealthKit steps. Make sure read
+            // access has actually been granted first — without this,
+            // fetchTodaySteps() comes back as HKError.errorNoData
+            // regardless of whether the user has step data, since HealthKit
+            // deliberately can't tell us "denied" from "no data".
+            try? await healthKitService.requestPermissions()
+            let realSteps = (try? await healthKitService.fetchTodaySteps()) ?? 0
             goal.actualSteps = Int(realSteps)
 
             if goal.actualSteps >= goal.targetSteps && !goal.isAchieved {
