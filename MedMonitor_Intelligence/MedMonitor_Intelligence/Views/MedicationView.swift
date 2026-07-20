@@ -25,49 +25,74 @@ struct MedicationView: View {
     var body: some View {
         ZStack {
             
-            MedMonitorBlurBackground()
+            //MedMonitorBlurBackground()
+            MedMonitorGradientBackground()
                 .ignoresSafeArea()
             VStack(spacing: 0) {
                 MedMonitorTitleBar(title: "Medications")
+                Image("LogoWordsWhite")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 280, maxHeight: 100)
+                    .padding(.bottom, 0)
+                    .listRowBackground(Color.clear)
                 
                 
                 
                 List {
-                    Section("Add Medication") {
-                        TextField("Name", text: $viewModel.name)
-                        TextField("Dosage (e.g. 10mg)", text: $viewModel.dosage)
-                        
+                    MedMonitorSection(title: "Add Medication") {
+                        TextField("", text: $viewModel.name, prompt: Text("Name").foregroundColor(.white.opacity(0.7)))
+                        TextField("", text: $viewModel.dosage, prompt: Text("Dosage (e.g. 10mg)").foregroundColor(.white.opacity(0.7)))
+
                         DatePicker("Time", selection: $viewModel.newTime, displayedComponents: .hourAndMinute)
+                            .tint(.white)
                         Button("Add Time") {
                             viewModel.addTime()
                         }
-                        
+                        .foregroundColor(.white)
+
                         if !viewModel.scheduledTimes.isEmpty {
                             ForEach(Array(viewModel.scheduledTimes.enumerated()), id: \.offset) { _, components in
                                 Text(Medication.timeLabel(for: components))
+                                    .foregroundColor(.white.opacity(0.85))
                             }
                             .onDelete { offsets in
                                 viewModel.removeTime(at: offsets)
                             }
                         }
-                        
-                        TextField("Notes (optional)", text: $viewModel.notes, axis: .vertical)
+
+                        TextField("", text: $viewModel.notes, prompt: Text("Notes (optional)").foregroundColor(.white.opacity(0.7)), axis: .vertical)
                             .lineLimit(2...4)
-                        
-                        Button("Save Medication") {
-                            Task { await viewModel.saveMedication() }
-                        }
                     }
-                    
+
                     if let errorMessage = viewModel.errorMessage {
                         Text(errorMessage)
                             .foregroundColor(.red)
                     }
-                    
-                    Section("Your Medications") {
+
+                    Section {
+                        HStack {
+                            Button("Save Medication") {
+                                Task { await viewModel.saveMedication() }
+                            }
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 24)
+                            .frame(height: 44)
+                            .background(
+                                Color(red: 219/255, green: 31/255, blue: 108/255)
+                            )
+                            .cornerRadius(30)
+
+                            Spacer()
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+
+                    MedMonitorSection(title: "Your Medications") {
                         if viewModel.medications.isEmpty {
                             Text("No medications added yet.")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.white.opacity(0.7))
                         } else {
                             ForEach(viewModel.medications) { medication in
                                 MedicationRowView(

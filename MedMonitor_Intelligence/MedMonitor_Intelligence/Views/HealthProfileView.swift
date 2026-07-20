@@ -22,73 +22,107 @@ struct HealthProfileView: View {
     var body: some View {
         ZStack {
             
-            MedMonitorBlurBackground()
+            //MedMonitorBlurBackground()
+            MedMonitorGradientBackground()
                 .ignoresSafeArea()
             VStack(spacing: 0) {
                 MedMonitorTitleBar(title: "Health Profile")
-                
+                Image("LogoWordsWhite")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 280, maxHeight: 100)
+                    .padding(.bottom, 0)
+                    .listRowBackground(Color.clear)
+               
                 Form {
+                   
                     
-                    Section(header: Text("About You").foregroundColor(.white)) {
-                        TextField("Age", text: $viewModel.age)
+                    MedMonitorSection(title: "About You") {
+                        TextField("", text: $viewModel.age, prompt: Text("Age").foregroundColor(.white.opacity(0.7)))
                             .keyboardType(.numberPad)
-                        
-                        
+
                         Picker("Gender", selection: $viewModel.gender) {
-                            Text("Female").tag(0.0)
-                            Text("Male").tag(1.0)
+                            Text("Female").foregroundColor(.white.opacity(0.7)).tag(0.0)
+                            Text("Male").foregroundColor(.white.opacity(0.7)).tag(1.0)
                         }
+                        .tint(.white)
                     }
-                    Section(header: Text("Body Measurements").foregroundColor(.white)){
-                        TextField("Height (cm)", text: $viewModel.height)
+
+                    MedMonitorSection(title: "Body Measurements") {
+                        TextField("", text: $viewModel.height, prompt: Text("Height (cm)").foregroundColor(.white.opacity(0.7)))
                             .keyboardType(.decimalPad)
-                        TextField("Weight (kg)", text: $viewModel.weight)
+                        TextField("", text: $viewModel.weight, prompt: Text("Weight (kg)").foregroundColor(.white.opacity(0.7)))
                             .keyboardType(.decimalPad)
                     }
-                    Section(header: Text("Blood Pressure").foregroundColor(.white)){
-                        TextField("Systolic (mmHg)", text: $viewModel.systolicBP)
+
+                    MedMonitorSection(title: "Blood Pressure") {
+                        TextField("", text: $viewModel.systolicBP, prompt: Text("Systolic (mmHg)").foregroundColor(.white.opacity(0.7)))
                             .keyboardType(.numberPad)
-                        TextField("Diastolic (mmHg)", text: $viewModel.diastolicBP)
+                        TextField("", text: $viewModel.diastolicBP, prompt: Text("Diastolic (mmHg)").foregroundColor(.white.opacity(0.7)))
                             .keyboardType(.numberPad)
                         Text("Used if your device doesn't record blood pressure automatically.")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.white.opacity(0.7))
                     }
-                    Section(header: Text("Blood Test Results").foregroundColor(.white)){
+
+                    MedMonitorSection(title: "Blood Test Results") {
                         Picker("Cholesterol", selection: $viewModel.cholesterol) {
-                            Text("Normal").tag(1.0)
-                            Text("Above Normal").tag(2.0)
-                            Text("High").tag(3.0)
+                            Text("Normal").foregroundColor(.white.opacity(0.7)).tag(1.0)
+                            Text("Above Normal").foregroundColor(.white.opacity(0.7)).tag(2.0)
+                            Text("High").foregroundColor(.white.opacity(0.7)).tag(3.0)
                         }
+                        .tint(.white)
                         Picker("Glucose", selection: $viewModel.glucose) {
-                            Text("Normal").tag(1.0)
-                            Text("Above Normal").tag(2.0)
-                            Text("High").tag(3.0)
+                            Text("Normal").foregroundColor(.white.opacity(0.7)).tag(1.0)
+                            Text("Above Normal").foregroundColor(.white.opacity(0.7)).tag(2.0)
+                            Text("High").foregroundColor(.white.opacity(0.7)).tag(3.0)
                         }
+                        .tint(.white)
                     }
-                    Section(header: Text("Lifestyle").foregroundColor(.white)){
+
+                    MedMonitorSection(title: "Lifestyle") {
                         Toggle("Smoker", isOn: $viewModel.smokes)
                         Toggle("Drinks Alcohol", isOn: $viewModel.alcohol)
                     }
+
                     if let errorMessage = viewModel.errorMessage {
                         Text(errorMessage)
                             .foregroundColor(.red)
                     }
                     
                     Section {
-                        Button("Save") {
-                            viewModel.save()
+                        HStack {
+                            Button("Save") {
+                                viewModel.save()
+                            }
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 24)
+                            .frame(height: 44)
+                            .background(
+                                Color(red: 219/255, green: 31/255, blue: 108/255)
+                            )
+                            .cornerRadius(30)
+
+                            Spacer()
                         }
                     }
+                    .listRowBackground(Color.clear)
+
+                   
                 }
+                
                 .scrollContentBackground(.hidden)
             }
+            
             .alert("Saved", isPresented: $viewModel.isSaved) {
                 Button("OK") { }
             } message: {
                 Text("Your health profile has been updated.")
             }
+            
         }
+       
     }
 }
 

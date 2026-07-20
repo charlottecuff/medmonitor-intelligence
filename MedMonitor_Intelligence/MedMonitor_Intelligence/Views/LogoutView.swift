@@ -16,21 +16,19 @@ struct LogoutView: View {
                 // Background
                 //MedMonitorBackgroundPill()
                 MedMonitorGradientBackground()
+                    .ignoresSafeArea()
+
                 // Content
-                VStack(spacing: 30) {
-                    Spacer()
-                    
+                VStack(spacing: 0) {
+                    Image("FullLogoWhite")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 340, maxHeight: 260)
+                        .padding(.top)
+
+
                     // Glass panel with logo and buttons
                     VStack(spacing: 20) {
-                        // Logo inside panel
-                        Image("FullLogoWhite")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(maxWidth: 250, maxHeight: 150)
-                            .padding(.top, 30)
-                        
-                        Spacer()
-                        
                         // Sign In Button (Pink)
                         NavigationLink(destination: SignInView(authService: container.authService, biometricService: container.biometricService)) {
                                 
@@ -40,7 +38,7 @@ struct LogoutView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
                                 .background(
-                                    Color(red: 219/225, green: 31/255, blue: 108/255)
+                                    Color(red: 219/255, green: 31/255, blue: 108/255)
                                 )
                                 .cornerRadius(30)
                         }
@@ -63,14 +61,14 @@ struct LogoutView: View {
                         .padding(.bottom, 30)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 350)
+                    .frame(height: 200)
                     .background(
                         .ultraThinMaterial,
                         in: RoundedRectangle(cornerRadius: 30)
                     )
                     .padding(.horizontal, 40)
                     
-                    Spacer()
+                   
                 }
             }
             

@@ -87,8 +87,8 @@ struct StepProgressCardView: View {
                     .font(.headline)
             } else {
                 Text("\(progress.stepsRemaining) steps to go")
-                    .font(.subheadline)
-                    .foregroundColor(.white)
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .foregroundColor(.black)
             }
             ZStack {
                 
@@ -112,7 +112,7 @@ struct StepProgressCardView: View {
                 .font(.system(size: 36, weight: .bold, design: .rounded))
             Text("of \(progress.goalSteps) steps")
                 .font(.caption)
-                .foregroundColor(.white)
+                .foregroundColor(.black)
            
 
             if progress.winnignStreak > 0 {
@@ -121,6 +121,8 @@ struct StepProgressCardView: View {
                         .foregroundColor(.orange)
                     Text("\(progress.winnignStreak) day streak")
                         .fontWeight(.semibold)
+                        .foregroundColor(.orange)
+                   
                 }
             }
         }
@@ -138,7 +140,7 @@ struct AdjustmentBannerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Goal Updated", systemImage: "arrow.up.arrow.down.circle.fill")
                 .font(.headline)
-                .foregroundColor(Color(red: 0.94, green: 0.26, blue: 0.47))
+                .foregroundColor(.white)
             Text(adjustment.summary)
                 .font(.subheadline)
             Text(adjustment.reason.explanation)
@@ -147,7 +149,8 @@ struct AdjustmentBannerView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.08))
+        .background(Color(red: 0/255, green: 94/255, blue: 184/255))
+            .opacity(0.25)
         .cornerRadius(12)
     }
 }
@@ -160,7 +163,7 @@ struct AdjustmentHistoryView: View {
             Text("Adjustment History")
                 .font(.title3)
                 .fontWeight(.bold)
-                .foregroundColor(Color(red: 0.94, green: 0.26, blue: 0.47))
+                .foregroundColor(.white)
 
             ForEach(history) { adjustment in
                 VStack(alignment: .leading, spacing: 4) {

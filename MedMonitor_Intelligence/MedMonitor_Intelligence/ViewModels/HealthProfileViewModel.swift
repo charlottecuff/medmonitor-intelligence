@@ -46,14 +46,14 @@ final class HealthProfileViewModel: ObservableObject {
 
         age = String(Int(profile.age))
         gender = profile.gender
-        height = profile.height > 0 ? String(Int(profile.height)) : ""
-        weight = profile.weight > 0 ? String(Int(profile.weight)) : ""
+        height = profile.height > 0 ? String(Int(profile.height)) : "" + "(cm)"
+        weight = profile.weight > 0 ? String(Int(profile.weight)) : "" + "(kg)"
         cholesterol = profile.cholesterol
         glucose = profile.glucose
         smokes = profile.smokes == 1
         alcohol = profile.alcohol == 1
-        systolicBP = profile.manualSystolicBP > 0 ? String(Int(profile.manualSystolicBP)) : ""
-        diastolicBP = profile.manualDiastolicBP > 0 ? String(Int(profile.manualDiastolicBP)) : ""
+        systolicBP = profile.manualSystolicBP > 0 ? String(Int(profile.manualSystolicBP)) : "" + "(mmHg)"
+        diastolicBP = profile.manualDiastolicBP > 0 ? String(Int(profile.manualDiastolicBP)) : "" + "(mmHg)"
     }
 
     func save() {
