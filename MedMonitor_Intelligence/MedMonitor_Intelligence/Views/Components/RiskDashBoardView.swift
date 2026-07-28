@@ -26,7 +26,12 @@ struct RiskDashboardView: View {
                 // Current Risk Card
                 if let risk = viewModel.currentRisk {
                     CurrentRiskCardView(risk: risk)
-                    
+
+                    // Risk Trend Chart 
+                    if viewModel.riskHistory.count > 1 {
+                        RiskTrendChartView(history: viewModel.riskHistory)
+                    }
+
                     // Top Risk Factors
                     RiskFactorsListView(factors: risk.topRiskFactors, riskLevel: risk.riskLevel)
 
