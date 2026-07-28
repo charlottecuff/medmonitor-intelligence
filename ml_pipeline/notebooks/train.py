@@ -150,3 +150,134 @@ plt.tight_layout()
 plt.savefig("../data/processed/roc_combined.png", dpi=150, bbox_inches="tight")
 plt.close()
 print("ROC curves saved to data/processed/")
+
+#  Confusion Matrices  (Figure 3.9 — needed for 3.5.5 evaluation)
+from sklearn.metrics import confusion_matrix, precision_recall_curve
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+for ax, (name, preds) in zip(
+    axes,
+    [("Logistic Regression", lr_preds), ("Random Forest", rf_preds), ("LightGBM", lgbm_preds)],
+):
+    cm = confusion_matrix(y_test, preds)
+    sns.heatmap(
+        cm, annot=True, fmt=",d", cmap="Blues", cbar=False, ax=ax,
+        xticklabels=["No CVD", "CVD"], yticklabels=["No CVD", "CVD"],
+    )
+    ax.set_title(name)
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
+plt.suptitle("Confusion Matrix Comparison", fontsize=14, fontweight="bold")
+plt.tight_layout()
+plt.savefig("../data/processed/confusion_matrices.png", dpi=150, bbox_inches="tight")
+plt.close()
+print("Confusion matrices saved")
+
+#  Precision-Recall Curves  (Figure 3.10 — 3.5.5, class-imbalance-sensitive metric)
+plt.figure(figsize=(7, 6))
+for name, probs, colour in [
+    ("Logistic Regression", lr_probs,   "steelblue"),
+    ("Random Forest",       rf_probs,   "tomato"),
+    ("LightGBM",            lgbm_probs, "green"),
+]:
+    precision, recall, _ = precision_recall_curve(y_test, probs)
+    plt.plot(recall, precision, color=colour, label=name)
+
+plt.xlabel("Recall")
+plt.ylabel("Precision")
+plt.title("Precision-Recall Curve Comparison")
+plt.legend(loc="lower left")
+plt.tight_layout()
+plt.savefig("../data/processed/precision_recall_combined.png", dpi=150, bbox_inches="tight")
+plt.close()
+print("Precision-recall curves saved")
+
+#  Metrics Comparison Bar Chart  (Figure 3.11 — the key chart for 3.5.6 justification)
+metrics_data = {
+    "Logistic Regression": {
+        "Accuracy": accuracy_score(y_test, lr_preds),
+        "Precision": precision_score(y_test, lr_preds),
+        "Recall": recall_score(y_test, lr_preds),
+        "F1": f1_score(y_test, lr_preds),
+        "AUC-ROC": roc_auc_score(y_test, lr_probs),
+    },
+    "Random Forest": {
+        "Accuracy": accuracy_score(y_test, rf_preds),
+        "Precision": precision_score(y_test, rf_preds),
+        "Recall": recall_score(y_test, rf_preds),
+        "F1": f1_score(y_test, rf_preds),
+        "AUC-ROC": roc_auc_score(y_test, rf_probs),
+    },
+    "LightGBM": {
+        "Accuracy": accuracy_score(y_test, lgbm_preds),
+        "Precision": precision_score(y_test, lgbm_preds),
+        "Recall": recall_score(y_test, lgbm_preds),
+        "F1": f1_score(y_test, lgbm_preds),
+        "AUC-ROC": roc_auc_score(y_test, lgbm_probs),
+    },
+}
+metrics_df = pd.DataFrame(metrics_data).T  # rows = models, cols = metrics
+
+ax = metrics_df.plot(kind="bar", figsize=(9, 5.5), rot=0, colormap="viridis")
+ax.set_title("Model Performance Comparison")
+ax.set_ylabel("Score")
+ax.set_ylim(0, 1)
+ax.legend(loc="lower right")
+plt.tight_layout()
+plt.savefig("../data/processed/metrics_comparison.png", dpi=150, bbox_inches="tight")
+plt.close()
+print("Metrics comparison chart saved")
+print(metrics_df.round(4))
+
+#  LightGBM Training Curve  (Figure 3.5 — 3.5.4, shows convergence / overfitting check)
+# Re-fit LightGBM with an eval_set to then plot train vs. validation loss per boosting round.
+lgbm_eval_model = LGBMClassifier(
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=6,
+    num_leaves=31,
+    random_state=42,
+)
+lgbm_eval_model.fit(
+    X_train, y_train,
+    eval_set=[(X_train, y_train), (X_test, y_test)],
+    eval_names=["train", "validation"],
+    eval_metric="binary_logloss",
+)
+results = lgbm_eval_model.evals_result_
+plt.figure(figsize=(7, 5))
+plt.plot(results["train"]["binary_logloss"], label="Train")
+plt.plot(results["validation"]["binary_logloss"], label="Validation")
+plt.xlabel("Boosting Round")
+plt.ylabel("Binary Log Loss")
+plt.title("LightGBM Training vs. Validation Loss")
+plt.legend()
+plt.tight_layout()
+plt.savefig("../data/processed/lgbm_training_curve.png", dpi=150, bbox_inches="tight")
+plt.close()
+print("LightGBM training curve saved")
+
+#  Dataset Demographic Breakdown  (for the Ethics/Fairness subsection)
+# 'gender' is present in the SHAP plot, so it's already an available column.
+if "gender" in df.columns:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+
+    df["gender"].value_counts().sort_index().plot(
+        kind="bar", ax=axes[0], color=["#4C72B0", "#DD8452"]
+    )
+    axes[0].set_title("Dataset Composition by Gender")
+    axes[0].set_xlabel("Gender (dataset encoding)")
+    axes[0].set_ylabel("Count")
+    axes[0].tick_params(axis="x", rotation=0)
+
+    age_bins = pd.cut(df["age"], bins=[0, 40, 45, 50, 55, 60, 65, 100])
+    age_bins.value_counts().sort_index().plot(kind="bar", ax=axes[1], color="#55A868")
+    axes[1].set_title("Dataset Composition by Age Band")
+    axes[1].set_xlabel("Age band")
+    axes[1].set_ylabel("Count")
+    axes[1].tick_params(axis="x", rotation=45)
+
+    plt.tight_layout()
+    plt.savefig("../data/processed/demographic_breakdown.png", dpi=150, bbox_inches="tight")
+    plt.close()
+    print("Demographic breakdown saved")

@@ -96,3 +96,9 @@ iOSInjectionProject/
 *.pdf
 *.docx
 drafts/
+
+# Python virtual environments
+venv/
+.venv/
+__pycache__/
+*.pyc
