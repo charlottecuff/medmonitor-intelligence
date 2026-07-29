@@ -68,9 +68,9 @@ struct RegisterView: View {
                             .font(.system(size: 18, weight: .medium))
                             .foregroundColor(.white)
                         
-                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true)
+                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true, accessibilityId: "password")
 
-                        
+
                         if let passwordError = viewModel.passwordError {
                             Text(passwordError)
                                 .font(.caption)
@@ -82,7 +82,7 @@ struct RegisterView: View {
                             .font(.system(size: 18, weight: .medium))
                             .foregroundColor(.white)
                         
-                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.confirmPassword, isSecure: true)
+                        MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.confirmPassword, isSecure: true, accessibilityId: "confirmPassword")
                         
                         if let confirmPasswordError = viewModel.confirmPasswordError {
                             Text(confirmPasswordError)
@@ -102,7 +102,8 @@ struct RegisterView: View {
                             }
                         }
                         .padding(.top, 4)
-                        
+                        .accessibilityIdentifier("consentCheckbox")
+
                         // General error message
                         if let errorMessage = viewModel.errorMessage {
                             Text(errorMessage)

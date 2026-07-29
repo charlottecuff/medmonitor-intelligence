@@ -71,6 +71,24 @@ protocol HealthKitServiceProtocol {
 protocol PersistenceServiceProtocol {
     func saveContext()
 }
+//  - Fake Health Service (used only during automated UI testing)
+// This is a stand-in for the real Health data connection. Instead of
+// actually talking to Apple Health (which needs a popup a real person
+// has to tap), it just instantly answers "no data" for everything. This
+// puts the app in the same situation as a real user who hasn't shared
+// any Health data yet — so the app's normal "no data? use a safe
+// default instead" behaviour still gets properly tested.
+private final class StubHealthKitService: HealthKitServiceProtocol {
+    func requestPermissions() async throws {}
+    func fetchTodaySteps() async throws -> Double { 0 }
+    func fetchHeartRate() async throws -> Double { 0 }
+    func fetchHeartRateVariability() async throws -> Double { 0 }
+    func fetchOxygenSaturation() async throws -> Double { 0 }
+    func fetchRestingHeartRate() async throws -> Double { 0 }
+    func fetchWalkingHeartRate() async throws -> Double { 0 }
+    func fetchWalkingRunningDistance() async throws -> Double { 0 }
+    func fetchBP() async throws -> (systolic: Double, diastolic: Double) { (0, 0) }
+}
 
 //  - Dependency Container
 // The dependency container is responsible for managing the dependencies of the app.
@@ -107,7 +125,17 @@ final class DependencyContainer: ObservableObject {
         let keychain = KeychainManager()
         let biometric = BiometricAuthService()
         let persistence = PersistenceService()
-        let healthKit = HealthKitService()
+        // When an automated test runs the app, there's no real person around to
+        // tap "Allow" on Apple Health's permission popup — so the app would just
+        // sit there waiting forever for an answer that never comes. To avoid that,
+        // if the app detects it's being run by a test, it uses a fake Health data
+        // source that responds instantly with "no data," instead of the real one.
+        // This is the same situation a real user with an empty Health app would
+        // be in, so the app's normal "no data? use a safe default" logic still
+        // gets tested properly.
+        let healthKit: HealthKitServiceProtocol = ProcessInfo.processInfo.arguments.contains("UI-Testing")
+            ? StubHealthKitService()
+            : HealthKitService()
         let notifications = NotificationService()
         let userRepo = UserRepository(persistenceService: persistence)
         let auth = AuthenticationService(

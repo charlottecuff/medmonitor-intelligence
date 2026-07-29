@@ -16,6 +16,25 @@ import CoreData
 //  - PersistenceService
 final class PersistenceService: PersistenceServiceProtocol {
 
+    // Every time the app's database "blueprint" gets loaded
+    // fresh, it counts as a brand new, separate copy — even if it describes
+    // exactly the same data. Normally this doesn't matter, since only one
+    // copy ever exists at a time. But when several tests run at the same
+    // time (which is the default for our test setup), each one loads its
+    // own separate copy — and having more than one copy around at once
+    // confuses the database, since it can't tell which copy "owns" the
+    // data. That confusion eventually causes the app to crash when saving.
+    // The fix: load the blueprint once, then have every part of the app
+    // share that same single copy, instead of each part loading its own.
+    // this was a bug crash that only occurs when testing:
+    private static let managedObjectModel: NSManagedObjectModel = {
+        guard let url = Bundle.main.url(forResource: "MedMonitor", withExtension: "momd"),
+              let model = NSManagedObjectModel(contentsOf: url) else {
+            fatalError("Failed to locate/load the MedMonitor Core Data model")
+        }
+        return model
+    }()
+
     // The container holds the entire Core Data stack.
     // "MedMonitor" must match the name of your .xcdatamodeld file exactly.
     let container: NSPersistentContainer
@@ -23,7 +42,7 @@ final class PersistenceService: PersistenceServiceProtocol {
     //  Init
     // inMemory: true is used in unit tests — data is never written to disk.
     init(inMemory: Bool = false) {
-        container = NSPersistentContainer(name: "MedMonitor")
+        container = NSPersistentContainer(name: "MedMonitor", managedObjectModel: Self.managedObjectModel)
 
         if inMemory {
             // Point the store at /dev/null so nothing is persisted.
