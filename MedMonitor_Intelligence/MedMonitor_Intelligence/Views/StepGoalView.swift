@@ -115,11 +115,11 @@ struct StepProgressCardView: View {
                 .foregroundColor(.black)
            
 
-            if progress.winnignStreak > 0 {
+            if progress.winningStreak > 0 {
                 HStack {
                     Image(systemName: "flame.fill")
                         .foregroundColor(.orange)
-                    Text("\(progress.winnignStreak) day streak")
+                    Text("\(progress.winningStreak) day streak")
                         .fontWeight(.semibold)
                         .foregroundColor(.orange)
                    

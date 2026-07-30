@@ -8,6 +8,10 @@
 import Foundation
 import CoreData
 
+// This repositry manages the day-by-day goal data behind the step goal feature:
+// fetchToday() - (Calendar.current.startOfDay(for: Date())) = is a standard Foundation API call that takes the current moment (Date()) and returns the very start of that same calendar day — i.e., midnight (00:00:00) on today's date, in the user's current calendar/timezone.
+//  safe fallbacks - (?? UUID(), ?? Date(), ?? "") for any fields that came back unexpectedly empty 
+
 final class StepGoalRepository {
     
     private let persistenceService: PersistenceService

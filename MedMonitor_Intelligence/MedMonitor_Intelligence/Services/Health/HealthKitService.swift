@@ -9,6 +9,8 @@
 //  enforced by iOS and cannot be bypassed, ensuring informed consent.
 //  Conforms to HealthKitServiceProtocol for testability with mock data.
 
+//
+
 import Foundation
 import HealthKit
 
@@ -30,9 +32,15 @@ final class HealthKitService: HealthKitServiceProtocol {
             HKQuantityType.quantityType(forIdentifier: .walkingHeartRateAverage),
             HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning),
             HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic),
-            HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic)
+            HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic),
+            HKQuantityType.quantityType(forIdentifier: .vo2Max)
         ]
         return Set(types.compactMap { $0 })
+    }
+
+    // mL/(kg·min) is the standard VO2 Max unit.
+    private var vo2MaxUnit: HKUnit {
+        HKUnit(from: "mL/kg*min")
     }
 
     // - Request Permissions
@@ -113,6 +121,7 @@ final class HealthKitService: HealthKitServiceProtocol {
     }
     
     // - Fetch BP
+
     func fetchBP() async throws -> (systolic: Double, diastolic: Double) {
         guard let systolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic),
               let diastolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic) else {
@@ -125,6 +134,47 @@ final class HealthKitService: HealthKitServiceProtocol {
         return (systolic: systolic, diastolic: diastolic)
     }
 
+    //  - Fetch Cardio Fitness (VO2 Max)
+    // Returns the most recent VO2 Max sample. Apple Watch estimates this
+    // automatically from outdoor walks/runs, so most Watch wearers with
+    // enough history will have a value here without doing anything extra.
+    func fetchCardioFitness() async throws -> Double {
+        guard let vo2MaxType = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        return try await fetchMostRecentSample(for: vo2MaxType, unit: vo2MaxUnit)
+    }
+
+    // - Fetch Cardio Fitness History
+    // Returns every VO2 Max sample recorded in the last `daysBack` days,
+    // oldest first, so it can be plotted as a trend line.
+    func fetchCardioFitnessHistory(daysBack: Int) async throws -> [(date: Date, vo2Max: Double)] {
+        guard let vo2MaxType = HKQuantityType.quantityType(forIdentifier: .vo2Max) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+
+        let now = Date()
+        guard let start = Calendar.current.date(byAdding: .day, value: -daysBack, to: now) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: now, options: .strictStartDate)
+        let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(sampleType: vo2MaxType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sortDescriptor]) { [vo2MaxUnit] _, samples, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error))
+                    return
+                }
+
+                let readings = (samples as? [HKQuantitySample] ?? []).map { sample in
+                    (date: sample.endDate, vo2Max: sample.quantity.doubleValue(for: vo2MaxUnit))
+                }
+                continuation.resume(returning: readings)
+            }
+            healthStore.execute(query)
+        }
+    }
 
     //  - Private Helpers
 

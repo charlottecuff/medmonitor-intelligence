@@ -4,6 +4,8 @@
 //
 //  Created by Charlotte  on 19/04/2026.
 //
+// these two structs work together to create a medication reminder feature discused in
+// section 4.6.3
 
 import Foundation
 
@@ -13,6 +15,7 @@ enum DoseStatus: String, Codable, Equatable {
     case missed = "missed"
 }
 
+// the user's medication
 struct Medication: Identifiable, Codable {
     let id: UUID
     let userId: UUID
@@ -55,6 +58,7 @@ struct Medication: Identifiable, Codable {
     
 }
 
+// this is a struct that is used to log if the user has taken the medication.
 struct MedicationLog: Identifiable, Codable {
     let id: UUID
     let medicationId: UUID

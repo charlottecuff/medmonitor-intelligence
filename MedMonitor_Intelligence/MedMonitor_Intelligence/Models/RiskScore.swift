@@ -11,17 +11,18 @@ import Foundation
 // identifiable allows it to be used in lists
 // codable allows it to be stored in databases 
 struct RiskScore: Identifiable, Codable {
+    // the core identity - who the risk assement belongs to
     var id: UUID = UUID()
     var userId: UUID
     var timestamp: Date
     
-    // Prediction outputs
+    // Prediction outputs - the result from the ML Model running:
     var riskScore: Double          // 0-100 percentage
     var riskLevel: RiskLevel       // Low/Medium/High/Critical
     var confidence: Double         // 0-1 model confidence
     var confidenceInterval: ConfidenceInterval
     
-    // Explainability
+    // Explainability -
     var featureImportance: [String: Double]  // Which features matter
     var topRiskFactors: [RiskFactor]         // Top 3 contributors
     

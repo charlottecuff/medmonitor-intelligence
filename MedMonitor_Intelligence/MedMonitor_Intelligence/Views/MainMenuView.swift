@@ -48,7 +48,7 @@ struct MainMenuView: View {
                     VStack(spacing: 16) {
                         
                         // Risk Assessment Card
-                        NavigationLink(destination: RiskDashboardView(
+                        NavigationLink(destination: RiskPredictionView(
                             viewModel: container.makeRiskPredictionViewModel()
                         )) {
                             MenuCardView(

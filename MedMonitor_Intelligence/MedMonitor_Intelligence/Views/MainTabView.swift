@@ -15,7 +15,7 @@ struct MainTabView: View {
     @EnvironmentObject var session: SessionState
     @State private var selectedTab = 0
 
-    private let tabIcons = ["chart.bar.fill", "figure.walk", "waveform.path.ecg", "pills.fill", "gearshape.fill"]
+    private let tabIcons = ["chart.bar.fill", "figure.walk", "waveform.path.ecg", "pills.fill", "heart.text.square.fill", "gearshape.fill"]
 
     var body: some View {
         ZStack {
@@ -26,7 +26,7 @@ struct MainTabView: View {
                 switch selectedTab {
                 case 0:
                     NavigationStack {
-                        RiskDashboardView(viewModel: container.makeRiskPredictionViewModel())
+                        RiskPredictionView(viewModel: container.makeRiskPredictionViewModel())
                             //.navigationTitle("CVD Risk")
                             .navigationBarTitleDisplayMode(.inline)
                     }
@@ -52,6 +52,10 @@ struct MainTabView: View {
                         notificationService: container.notificationService,
                         authService: container.authService
                     )
+                case 4:
+                    NavigationStack {
+                        CardioFitnessView(healthKitService: container.healthKitService)
+                    }
                 default:
                     NavigationStack {
                         Text("Settings Coming Soon")

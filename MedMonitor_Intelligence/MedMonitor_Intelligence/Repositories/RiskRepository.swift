@@ -4,10 +4,12 @@
 //
 //  Created by Charlotte  on 20/04/2026.
 //
-//  Manages CRUD operations for RiskAssessment records.
+//  Manages CRUD operations for RiskScore records.
 //  The featureImportance dictionary is stored as a JSON string in Core Data
 //  because Core Data does not support Dictionary types natively.
 //  Used by the temporal risk tracking feature  and trend charts.
+//
+//  This repository handles saving and fetching the CVD risk assement:
 
 import Foundation
 import CoreData
@@ -19,64 +21,7 @@ final class RiskRepository {
     init(persistenceService: PersistenceService) {
         self.persistenceService = persistenceService
     }
-    
-    //  - Save
-    // Stores a risk assessment result. Encodes featureImportance as JSON.
-    func save(assessment: RiskAssessment) {
-        let context = persistenceService.viewContext
-        let entity = RiskAssessmentEntity(context: context)
-        entity.date = assessment.date
-        entity.riskScore = assessment.riskScore
-        entity.riskLevel = assessment.riskLevel
-        
-        // Encode the dictionary to a JSON string for Core Data storage.
-        if let jsonData = try? JSONEncoder().encode(assessment.featureImportance),
-           let jsonString = String(data: jsonData, encoding: .utf8) {
-            entity.featureImportanceJSON = jsonString
-        }
-        
-        persistenceService.saveContext()
-    }
-    
-    // - Fetch History
-    // Returns risk assessment history sorted by date, most recent first.
-    // Used for the risk trend line chart.
-    func fetchHistory(limit: Int = 30) -> [RiskAssessment] {
-        let context = persistenceService.viewContext
-        let request: NSFetchRequest<RiskAssessmentEntity> = RiskAssessmentEntity.fetchRequest()
-        request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
-        request.fetchLimit = limit
-        
-        guard let entities = try? context.fetch(request) else {
-            return []
-        }
-        return entities.map { mapToAssessment(entity: $0) }
-    }
-    
-    //  - Fetch Latest
-    // Returns the most recent risk assessment, or nil if none exist.
-    func fetchLatest() -> RiskAssessment? {
-        return fetchHistory(limit: 1).first
-    }
-    
-    // - Private Mapper
-    private func mapToAssessment(entity: RiskAssessmentEntity) -> RiskAssessment {
-        // Decode the JSON string back into a dictionary.
-        var importance: [String: Double] = [:]
-        if let jsonString = entity.featureImportanceJSON,
-           let jsonData = jsonString.data(using: .utf8),
-           let decoded = try? JSONDecoder().decode([String: Double].self, from: jsonData) {
-            importance = decoded
-        }
-        
-        return RiskAssessment(
-            date: entity.date ?? Date(),
-            riskScore: entity.riskScore,
-            riskLevel: entity.riskLevel ?? "Unknown",
-            featureImportance: importance
-        )
-    }
-    
+
     //  - Temporal Queries - database queries that invole time-based filtering
     // using TIMEDates to fetch risk scores before/after a certain date, or within a date range. 
 
@@ -109,7 +54,8 @@ final class RiskRepository {
         let entities = try context.fetch(request)
         
         // Convert to RiskScore model
-        return entities.first?.toRiskScore()
+        guard let entity = entities.first else { return nil }
+        return mapToRiskScore(entity: entity)
     }
     
     // Fetch risk score history in a date range
@@ -138,7 +84,7 @@ final class RiskRepository {
         let entities = try context.fetch(request)
         
         // Convert all to RiskScore
-        return entities.compactMap { $0.toRiskScore() }
+        return entities.compactMap { mapToRiskScore(entity: $0) }
     }
     
     // Save a new risk score
@@ -162,38 +108,35 @@ final class RiskRepository {
         // Save
         try context.save()
     }
-    
-}
 
-//  - Entity to Model Conversion
-extension RiskAssessmentEntity {
-    func toRiskScore() -> RiskScore? {
+    // - Private Mapper
+    private func mapToRiskScore(entity: RiskAssessmentEntity) -> RiskScore? {
         // Only use properties that exist in Core Data
-        guard let date = date,
-              let riskLevelString = riskLevel,
+        guard let date = entity.date,
+              let riskLevelString = entity.riskLevel,
               let riskLevel = RiskLevel(rawValue: riskLevelString) else {
             return nil
         }
-        
+
         // Decode feature importance from JSON
         var featureImportance: [String: Double] = [:]
-        if let jsonString = featureImportanceJSON,
+        if let jsonString = entity.featureImportanceJSON,
            let jsonData = jsonString.data(using: .utf8),
            let decoded = try? JSONDecoder().decode([String: Double].self, from: jsonData) {
             featureImportance = decoded
         }
-        
+
         // Create RiskScore with available data
         return RiskScore(
-            id: UUID(),               // Generate new UUID
-            userId: userId ?? UUID(), // Read the real stored user, if present
-            timestamp: date,          // Use the date from Core Data
-            riskScore: riskScore,    // This exists in Core Data
+            id: UUID(),                      // Generate new UUID
+            userId: entity.userId ?? UUID(), // Read the real stored user, if present
+            timestamp: date,                 // Use the date from Core Data
+            riskScore: entity.riskScore,      // This exists in Core Data
             riskLevel: riskLevel,
-            confidence: 0.85,        // Default confidence
+            confidence: 0.85,                 // Default confidence
             confidenceInterval: ConfidenceInterval(
-                lower: riskScore - 5,
-                upper: riskScore + 5
+                lower: entity.riskScore - 5,
+                upper: entity.riskScore + 5
             ),
             featureImportance: featureImportance,
             topRiskFactors: [],

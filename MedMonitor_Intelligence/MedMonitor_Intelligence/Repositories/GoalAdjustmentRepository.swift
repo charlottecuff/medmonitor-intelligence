@@ -16,7 +16,7 @@ final class GoalAdjustmentRepository {
         self.persistenceService = persistenceService
     }
     
-    
+    // save fuction: — takes a GoalAdjustment, creates a matching GoalAdjustmentEntity, and copies each field across one by one. A couple of small conversions happen here because Core Data is stricter about types than a plain Swift struct
     func save(_ adjustment: GoalAdjustment) {
         let context = persistenceService.viewContext
         let entity = GoalAdjustmentEntity(context: context)
@@ -41,6 +41,7 @@ final class GoalAdjustmentRepository {
         persistenceService.saveContext()
     }
     
+    the private helper doing that reverse conversion: decoding the JSON string back into a dictionary,
     func fetchHistory(for userId: UUID, limit: Int = 30) -> [GoalAdjustment] {
         let context = persistenceService.viewContext
         let request: NSFetchRequest<GoalAdjustmentEntity> = GoalAdjustmentEntity.fetchRequest()
@@ -54,6 +55,7 @@ final class GoalAdjustmentRepository {
         return entities.map { mapToAdjustment(entity: $0) }
     }
     
+    // this fucntion is a private helper doing that reverse conversion: decoding the JSON string back into a dictionary.
     private func mapToAdjustment(entity: GoalAdjustmentEntity) -> GoalAdjustment {
         var factors: [String: Double] = [:]
         if let jsonString = entity.factorsJSON,

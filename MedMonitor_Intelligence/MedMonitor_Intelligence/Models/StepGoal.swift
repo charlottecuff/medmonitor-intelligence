@@ -54,11 +54,13 @@ struct StepGoal: Identifiable, Codable {
 // - Step Progress
 // Real-time tracking of today's step progress
 // This updates throughout the day as you walk
+// This data is used for the ring that is displayed on the
+// StepGoalView
 struct StepProgress: Codable {
     let todaySteps: Int
     let goalSteps: Int
     let percentComplete: Double
-    let winnignStreak: Int                         // Consecutive days hitting goal
+    let winningStreak: Int                         // Consecutive days hitting goal
     let hourlyBreakdown: [Int]              // Steps per hour (24 elements, index 0 = midnight)
     let lastUpdated: Date                   // When HealthKit last synced
     

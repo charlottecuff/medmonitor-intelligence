@@ -30,6 +30,7 @@ final class HealthRepository {
     //  - Fetch Today's Metrics
     // Pulls all health data from HealthKit and assembles a single HealthMetrics snapshot.
     // Each fetch is independent so they run concurrently using async let.
+    // async let - allows for muiltple task to happen at once
     func fetchTodayMetrics() async throws -> HealthMetrics {
         async let steps = healthKitService.fetchTodaySteps()
         async let heartRate = healthKitService.fetchHeartRate()
@@ -40,18 +41,20 @@ final class HealthRepository {
         async let distance = healthKitService.fetchWalkingRunningDistance()
         async let bp = healthKitService.fetchBP()
 
-        // If a HealthKit type isn't authorized for reading, the query throws
+        // If a HealthKit type isn't authorised for reading, the query throws
         // HKError.errorNoData rather than returning an empty result — this is
         // intentional on Apple's part, so apps can't tell "access denied"
-        // apart from "no data recorded". We treat that failure as just
+        // apart from "no data recorded". The failer is treated as  just
         // missing data: default to 0 here rather than failing the entire
-        // metrics fetch. The ViewModel fills in the gaps afterward using the
+        // metrics fetch.
+        // The ViewModel fills in the gaps afterward using the
         // user's manually-entered profile values and population averages, from the
         // health profile.
         let bpResult = try? await bp
         let systolicBP = bpResult?.systolic ?? 0
         let diastolicBP = bpResult?.diastolic ?? 0
-
+        
+        // no async operations occur within "await" as it is waiting for all the results to return 
         return await HealthMetrics(
             date: Date(),
             steps: (try? await steps) ?? 0,
@@ -75,7 +78,7 @@ final class HealthRepository {
         entity.date = metrics.date
         entity.steps = metrics.steps
         entity.heartRate = metrics.heartRate
-        entity.heartRateVariability = metrics.hearRateVariability
+        entity.heartRateVariability = metrics.heartRateVariability
         entity.oxygenSaturation = metrics.oxygenSaturation
         entity.restingHeartRate = metrics.restingHeartRate
         entity.walkingHeartRateAverage = metrics.walkingHeartRateAverage

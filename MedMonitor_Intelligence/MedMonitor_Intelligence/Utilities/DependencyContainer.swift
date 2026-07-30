@@ -63,6 +63,8 @@ protocol HealthKitServiceProtocol {
     func fetchWalkingHeartRate() async throws -> Double
     func fetchWalkingRunningDistance() async throws -> Double
     func fetchBP() async throws -> (systolic: Double, diastolic: Double)
+    func fetchCardioFitness() async throws -> Double
+    func fetchCardioFitnessHistory(daysBack: Int) async throws -> [(date: Date, vo2Max: Double)]
 }
 
 
@@ -88,6 +90,8 @@ private final class StubHealthKitService: HealthKitServiceProtocol {
     func fetchWalkingHeartRate() async throws -> Double { 0 }
     func fetchWalkingRunningDistance() async throws -> Double { 0 }
     func fetchBP() async throws -> (systolic: Double, diastolic: Double) { (0, 0) }
+    func fetchCardioFitness() async throws -> Double { 0 }
+    func fetchCardioFitnessHistory(daysBack: Int) async throws -> [(date: Date, vo2Max: Double)] { [] }
 }
 
 //  - Dependency Container
@@ -241,6 +245,10 @@ extension DependencyContainer {
             notificationService: notificationService,
             authService: authService
         )
+    }
+
+    func makeCardioFitnessViewModel() -> CardioFitnessViewModel {
+        CardioFitnessViewModel(healthKitService: healthKitService)
     }
 
 }

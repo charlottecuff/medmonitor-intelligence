@@ -8,6 +8,16 @@
 import Foundation
 import CoreData
 
+// This repositry is more complicated to others as it contains the
+// Medication Adherence Tracking:
+// - logDose() = saves one medicationLog
+// - fecthLogs() = pulls all logged doses for one medication within a date range
+// - adhereancePercentage() = calulates what percentage of doses has this user actually taken over 30 days
+// - expectedDoses() = checks and totals the scheduledTime to see how many have passed
+//
+// There is a four hour grace period (missedDoseGraceHours) - this stops users from being penalised if they forgot to log it at the correct time, but they only have 4 hrs!
+//
+
 final class MedicationRepository {
     
     private let persistenceService: PersistenceService

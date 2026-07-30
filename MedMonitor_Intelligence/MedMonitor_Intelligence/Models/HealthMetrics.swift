@@ -16,7 +16,7 @@ struct HealthMetrics: Identifiable, Codable {
     var date: Date
     var steps: Double
     var heartRate: Double
-    var hearRateVariability: Double
+    var heartRateVariability: Double
     var oxygenSaturation: Double
     var restingHeartRate: Double
     var bloodPressureSystolic: Double
@@ -47,7 +47,7 @@ struct HealthMetrics: Identifiable, Codable {
         self.date = date
         self.steps = steps
         self.heartRate = heartRate
-        self.hearRateVariability = hearRateVariability
+        self.heartRateVariability = hearRateVariability
         self.oxygenSaturation = oxygenSaturation
         self.restingHeartRate = restingHeartRate
         self.walkingHeartRateAverage = walkingHeartRateAverage

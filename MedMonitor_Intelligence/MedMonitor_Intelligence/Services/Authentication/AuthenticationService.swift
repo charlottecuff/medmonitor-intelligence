@@ -6,7 +6,14 @@
 //
 //  Handles user registration, sign-in, biometric authentication, and session management.
 //  Passwords are hashed using CryptoKit HMAC-SHA256 with unique salts per user.
+//
 //  Session timeout is 5 minutes for UK GDPR compliance.
+//  Session management:
+//      rather than staying signed in forever, the app recoreds a timestamp evertime the
+//      "touched", and the isSessionVaild() checks wehter more than 5 minutes have passed.
+//
+//  KeychainKey() - builds a uniquie, namespaced string key so the user's salt and hash are stored
+
 
 import Foundation
 import CryptoKit

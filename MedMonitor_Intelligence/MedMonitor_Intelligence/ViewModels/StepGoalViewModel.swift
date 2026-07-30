@@ -101,7 +101,7 @@ final class StepGoalViewModel: ObservableObject {
                 todaySteps: goal.actualSteps,
                 goalSteps: goal.targetSteps,
                 percentComplete: goal.progressPercentage,
-                winnignStreak: countAchievedStreak(for: userId),
+                winningStreak: countAchievedStreak(for: userId),
                 hourlyBreakdown: [],
                 lastUpdated: Date()
             )

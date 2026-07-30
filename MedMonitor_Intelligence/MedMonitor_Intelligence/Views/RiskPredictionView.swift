@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct RiskDashboardView: View {
+struct RiskPredictionView: View {
     
     @StateObject var viewModel: RiskPredictionViewModel
     @Environment(\.dismiss) var dismiss

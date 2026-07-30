@@ -38,7 +38,8 @@ final class HealthProfileRepository {
         let request: NSFetchRequest<HealthProfileEntity> = HealthProfileEntity.fetchRequest()
         request.predicate = NSPredicate(format: "userId == %@", profile.userId as CVarArg)
         request.fetchLimit = 1
-
+        
+        // checking if user exist already
         let entity = (try? context.fetch(request).first) ?? HealthProfileEntity(context: context)
 
         entity.userId = profile.userId
