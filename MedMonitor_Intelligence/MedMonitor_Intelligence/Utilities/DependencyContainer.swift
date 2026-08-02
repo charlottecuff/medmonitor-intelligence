@@ -26,6 +26,8 @@ protocol NotificationServiceProtocol {
     func requestPermission() async throws -> Bool
     func scheduleReminders(for medication: Medication) async
     func cancelReminders(for medicationId: UUID)
+    func scheduleHealthCheckReminder(at time: DateComponents) async
+    func cancelHealthCheckReminder()
 }
 
 
@@ -48,6 +50,7 @@ protocol AuthServiceProtocol {
     func isSessionValid() -> Bool
     func currentUserId() -> UUID?
     func lastSignedInEmail() -> String?
+    func resetPassword(email: String, newPassword: String) throws
 }
 
 // - HealthKit Protocol

@@ -50,6 +50,14 @@ struct StepGoalView: View {
                                 AdjustmentBannerView(adjustment: adjustment)
                             }
 
+                            if !viewModel.achievements.isEmpty {
+                                AchievementBadgeGridView(achievements: viewModel.achievements)
+                            }
+
+                            if viewModel.stepGoalHistory.count > 1 {
+                                StepGoalTrendChartView(history: viewModel.stepGoalHistory)
+                            }
+
                             if !viewModel.adjustmentHistory.isEmpty {
                                 AdjustmentHistoryView(history: viewModel.adjustmentHistory)
                             }

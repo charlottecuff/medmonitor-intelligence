@@ -38,6 +38,28 @@ final class AuthViewModel: ObservableObject {
     func checkSession() {
         isSignedIn = authService.isSessionValid()
     }
+
+    // Face ID/Touch ID still needs to know which account to unlock, so
+    // pre-filling the last signed-in email saves a returning user from
+    // having to type it in again before they can use biometrics at all.
+    func prefillLastSignedInEmail() {
+        if let lastEmail = authService.lastSignedInEmail() {
+            email = lastEmail
+        }
+    }
+
+    var biometricTypeName: String {
+        biometricService.biometricType
+    }
+
+    var biometricIconName: String {
+        switch biometricService.biometricType {
+        case "Face ID": return "faceid"
+        case "Touch ID": return "touchid"
+        case "Optic ID": return "opticid"
+        default: return "lock.shield"
+        }
+    }
     
     func signIn() {
         errorMessage = nil  // Clear previous errors

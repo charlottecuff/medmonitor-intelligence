@@ -10,10 +10,16 @@ import SwiftUI
 struct SignInView: View {
     @State private var email: String = ""
     @State private var password: String = ""
+    @State private var showingForgotPassword = false
     @StateObject private var viewModel: AuthViewModel
     @EnvironmentObject var session: SessionState
-    
+
+    private let authService: AuthServiceProtocol
+    private let biometricService: BiometricServiceProtocol
+
     init(authService: AuthServiceProtocol, biometricService: BiometricServiceProtocol) {
+        self.authService = authService
+        self.biometricService = biometricService
         _viewModel = StateObject(wrappedValue: AuthViewModel(
             authService: authService,
             biometricService: biometricService
@@ -89,23 +95,41 @@ struct SignInView: View {
                         }
                     }
                     .padding(.top, 8)
-                    
+
+                    // Biometric sign-in (Face ID / Touch ID) — only shown if
+                    // the device actually supports it, and only usable once
+                    // the user has typed in which account to unlock.
+                    if viewModel.showBiometricOption {
+                        Button {
+                            Task { await viewModel.biometricSignIn() }
+                        } label: {
+                            HStack {
+                                Image(systemName: viewModel.biometricIconName)
+                                Text("Sign in with \(viewModel.biometricTypeName)")
+                                    .font(.system(size: 16, weight: .semibold))
+                            }
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(Color.white.opacity(0.15))
+                            .cornerRadius(30)
+                        }
+                        .disabled(viewModel.email.isEmpty || viewModel.isLoading)
+                        .padding(.top, 4)
+                    }
+
                     // Forgot password & Register links
                     HStack {
-                        Button(action: {
-                            // Handle forgot password
-                        }) {
+                        Button(action: { showingForgotPassword = true }) {
                             Text("Forgot password?")
                                 .font(.system(size: 18, weight: .semibold))
                                 .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
                                 .underline()
                         }
-                        
+
                         Spacer()
-                        
-                        Button(action: {
-                            // Navigate to Register
-                        }) {
+
+                        NavigationLink(destination: RegisterView(authService: authService)) {
                             Text("Register")
                                 .font(.system(size: 18, weight: .semibold))
                                 .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
@@ -133,6 +157,14 @@ struct SignInView: View {
             if signedIn {
                 session.markSignedIn()
             }
+        }
+        .onAppear {
+            if viewModel.email.isEmpty {
+                viewModel.prefillLastSignedInEmail()
+            }
+        }
+        .sheet(isPresented: $showingForgotPassword) {
+            ForgotPasswordView(authService: authService, biometricService: biometricService)
         }
     }
 }

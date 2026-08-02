@@ -54,7 +54,7 @@ final class HealthRepository {
         let systolicBP = bpResult?.systolic ?? 0
         let diastolicBP = bpResult?.diastolic ?? 0
         
-        // no async operations occur within "await" as it is waiting for all the results to return 
+        // no async operations occur within "await" as it is waiting for all the results to return
         return await HealthMetrics(
             date: Date(),
             steps: (try? await steps) ?? 0,

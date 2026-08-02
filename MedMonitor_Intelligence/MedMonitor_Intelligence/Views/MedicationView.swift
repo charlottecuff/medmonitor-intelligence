@@ -89,6 +89,30 @@ struct MedicationView: View {
                     }
                     .listRowBackground(Color.clear)
 
+                    MedMonitorSection(title: "Health Check-In Reminder") {
+                        Toggle(isOn: Binding(
+                            get: { viewModel.healthCheckReminderEnabled },
+                            set: { viewModel.setHealthCheckReminderEnabled($0) }
+                        )) {
+                            Text("Remind me to log symptoms or blood pressure")
+                                .foregroundColor(.white)
+                        }
+                        .tint(Color(red: 219/255, green: 31/255, blue: 108/255))
+
+                        if viewModel.healthCheckReminderEnabled {
+                            DatePicker(
+                                "Reminder time",
+                                selection: Binding(
+                                    get: { viewModel.healthCheckReminderTime },
+                                    set: { viewModel.updateHealthCheckReminderTime($0) }
+                                ),
+                                displayedComponents: .hourAndMinute
+                            )
+                            .tint(.white)
+                            .foregroundColor(.white)
+                        }
+                    }
+
                     MedMonitorSection(title: "Your Medications") {
                         if viewModel.medications.isEmpty {
                             Text("No medications added yet.")

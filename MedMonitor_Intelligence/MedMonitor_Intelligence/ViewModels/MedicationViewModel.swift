@@ -26,18 +26,72 @@ final class MedicationViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isSaved: Bool = false
 
+    // Daily health check-in reminder (symptoms/blood pressure) — separate
+    // from medication reminders, since it isn't tied to any one medication.
+    @Published var healthCheckReminderEnabled: Bool = false
+    @Published var healthCheckReminderTime: Date = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: Date()) ?? Date()
+
     private let medicationRepository: MedicationRepository
     private let notificationService: NotificationServiceProtocol
     private let authService: AuthServiceProtocol
+    private let userDefaults: UserDefaults
+
+    private enum HealthCheckReminderKey {
+        static let isEnabled = "com.medmonitor.healthCheckReminderEnabled"
+        static let hour = "com.medmonitor.healthCheckReminderHour"
+        static let minute = "com.medmonitor.healthCheckReminderMinute"
+    }
 
     init(
         medicationRepository: MedicationRepository,
         notificationService: NotificationServiceProtocol,
-        authService: AuthServiceProtocol
+        authService: AuthServiceProtocol,
+        userDefaults: UserDefaults = .standard
     ) {
         self.medicationRepository = medicationRepository
         self.notificationService = notificationService
         self.authService = authService
+        self.userDefaults = userDefaults
+
+        healthCheckReminderEnabled = userDefaults.bool(forKey: HealthCheckReminderKey.isEnabled)
+        let savedHour = userDefaults.object(forKey: HealthCheckReminderKey.hour) as? Int ?? 19
+        let savedMinute = userDefaults.object(forKey: HealthCheckReminderKey.minute) as? Int ?? 0
+        healthCheckReminderTime = Calendar.current.date(bySettingHour: savedHour, minute: savedMinute, second: 0, of: Date()) ?? Date()
+    }
+
+    // - Health Check Reminder
+    func setHealthCheckReminderEnabled(_ enabled: Bool) {
+        healthCheckReminderEnabled = enabled
+        userDefaults.set(enabled, forKey: HealthCheckReminderKey.isEnabled)
+
+        Task {
+            if enabled {
+                let granted = (try? await notificationService.requestPermission()) ?? false
+                if granted {
+                    await notificationService.scheduleHealthCheckReminder(at: currentReminderTimeComponents())
+                } else {
+                    errorMessage = "Enable notifications in Settings to receive health check-in reminders."
+                }
+            } else {
+                notificationService.cancelHealthCheckReminder()
+            }
+        }
+    }
+
+    func updateHealthCheckReminderTime(_ time: Date) {
+        healthCheckReminderTime = time
+        let components = Calendar.current.dateComponents([.hour, .minute], from: time)
+        userDefaults.set(components.hour, forKey: HealthCheckReminderKey.hour)
+        userDefaults.set(components.minute, forKey: HealthCheckReminderKey.minute)
+
+        guard healthCheckReminderEnabled else { return }
+        Task {
+            await notificationService.scheduleHealthCheckReminder(at: currentReminderTimeComponents())
+        }
+    }
+
+    private func currentReminderTimeComponents() -> DateComponents {
+        Calendar.current.dateComponents([.hour, .minute], from: healthCheckReminderTime)
     }
 
     // - Building the time list in the form

@@ -16,9 +16,11 @@ final class StepGoalViewModel: ObservableObject {
     @Published var progress: StepProgress?
     @Published var latestAdjustment: GoalAdjustment?
     @Published var adjustmentHistory: [GoalAdjustment] = []
+    @Published var stepGoalHistory: [StepGoal] = []
+    @Published var achievements: [Achievement] = []
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
-    
+
     private let stepGoalRepository: StepGoalRepository
     private let goalAdjustmentRepository: GoalAdjustmentRepository
     private let analysisService: StepGoalAnalysisService
@@ -107,6 +109,8 @@ final class StepGoalViewModel: ObservableObject {
             )
 
             adjustmentHistory = goalAdjustmentRepository.fetchHistory(for: userId)
+            stepGoalHistory = stepGoalRepository.fetchHistory(for: userId, days: 14)
+            achievements = computeAchievements(history: stepGoalHistory, streak: progress?.winningStreak ?? 0)
 
         } catch {
             // HealthKit deliberately doesn't let apps distinguish "permission
@@ -117,6 +121,24 @@ final class StepGoalViewModel: ObservableObject {
         }
 
         isLoading = false
+    }
+
+    // Recomputed fresh on every refresh rather than persisted — with only
+    // four fixed, deterministic conditions, recalculating from history is
+    // simpler than keeping a separately-stored "earned" record in sync.
+    private func computeAchievements(history: [StepGoal], streak: Int) -> [Achievement] {
+        let hasMetAnyGoal = history.contains { $0.isAchieved } || (currentGoal?.isAchieved ?? false)
+
+        let conditions: [(title: String, isEarned: Bool)] = [
+            ("First Goal Met", hasMetAnyGoal),
+            ("3 Day Streak", streak >= 3),
+            ("7 Day Streak", streak >= 7),
+            ("30 Day Streak", streak >= 30)
+        ]
+
+        return conditions.map { title, isEarned in
+            Achievement(title: title, earnedDate: isEarned ? Date() : nil, isEarned: isEarned)
+        }
     }
 
     private func countAchievedStreak(for userId: UUID) -> Int {

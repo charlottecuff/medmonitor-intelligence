@@ -41,7 +41,7 @@ final class GoalAdjustmentRepository {
         persistenceService.saveContext()
     }
     
-    the private helper doing that reverse conversion: decoding the JSON string back into a dictionary,
+    //the private helper doing that reverse conversion: decoding the JSON string back into a dictionary,
     func fetchHistory(for userId: UUID, limit: Int = 30) -> [GoalAdjustment] {
         let context = persistenceService.viewContext
         let request: NSFetchRequest<GoalAdjustmentEntity> = GoalAdjustmentEntity.fetchRequest()

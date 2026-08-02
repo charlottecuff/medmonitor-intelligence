@@ -19,6 +19,22 @@ final class HealthKitService: HealthKitServiceProtocol {
     // The central HealthKit store.
     private let healthStore = HKHealthStore()
 
+    // HKHealthStore.statusForAuthorizationRequest(toShare:read:) is not
+    // reliable for read-only requests (toShare: [] here). it's designed
+    // around share/write types, and can keep reporting ".shouldRequest" for
+    // read-only types even after the user has already responded. Since
+    // HealthKit deliberately never tells an app whether read access was
+    // granted or denied. Tracking "have we already asked" ourselves, once,
+    // is what actually stops requestAuthorization from re-presenting its
+    // system UI on every screen navigation.
+    // This is a UI bug fix
+    private let hasRequestedKey = "com.medmonitor.hasRequestedHealthKitAuthorization"
+    private let userDefaults: UserDefaults
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
+
     // - Data Types
     // All the HealthKit quantity types we want to read.
     // These must match what you declared in the HealthKit capability.
@@ -43,13 +59,23 @@ final class HealthKitService: HealthKitServiceProtocol {
         HKUnit(from: "mL/kg*min")
     }
 
-    // - Request Permissions
-    // Presents the system permission dialog to the user.
-    // Each data type appears as a toggle — the user can accept or deny individually.
-    // We only request read access (no writing to HealthKit).
+    // - Request Permissions:
+    // UI BUG FIX:
+    // Presents the system permission dialog to the user. but only if it
+    // hasn't already been shown for every type in readTypes. Several
+    // ViewModels call this from .task, which re-fires every time a tab is
+    // switched (MainTabView rebuilds its ViewModels on every switch). This was
+    // a majour UI bug as without this check the HealthKit privacy
+    // screen would briefly flash on-screen on every single navigation even after permission had
+    // already been granted.
+  
     func requestPermissions() async throws {
         guard HKHealthStore.isHealthDataAvailable() else {
             throw HealthKitError.notAvailable
+        }
+
+        guard !userDefaults.bool(forKey: hasRequestedKey) else {
+            return
         }
 
         print("Requesting HealthKit read access for \(readTypes.count) types:")
@@ -58,6 +84,7 @@ final class HealthKitService: HealthKitServiceProtocol {
         }
 
         try await healthStore.requestAuthorization(toShare: [], read: readTypes)
+        userDefaults.set(true, forKey: hasRequestedKey)
     }
 
     //  - Fetch Today's Steps

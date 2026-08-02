@@ -51,5 +51,30 @@ final class NotificationService: NotificationServiceProtocol {
     private func identifier(for medicationId: UUID, index: Int) -> String {
         "medication-\(medicationId.uuidString)-\(index)"
     }
+
+    // - Health Check Reminder
+    // A single daily reminder, separate from medication reminders, nudging
+    // the user to log a symptom or their blood pressure. Both things the
+    // app has no other way of finding out about, since neither is
+    // something HealthKit can supply on its own discused in chapter 4.
+    private let healthCheckIdentifier = "health-check-reminder"
+
+    func scheduleHealthCheckReminder(at time: DateComponents) async {
+        cancelHealthCheckReminder()
+
+        let content = UNMutableNotificationContent()
+        content.title = "Health Check-In"
+        content.body = "Take a moment to log any symptoms or your blood pressure today."
+        content.sound = .default
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: time, repeats: true)
+        let request = UNNotificationRequest(identifier: healthCheckIdentifier, content: content, trigger: trigger)
+
+        try? await center.add(request)
+    }
+
+    func cancelHealthCheckReminder() {
+        center.removePendingNotificationRequests(withIdentifiers: [healthCheckIdentifier])
+    }
 }
 

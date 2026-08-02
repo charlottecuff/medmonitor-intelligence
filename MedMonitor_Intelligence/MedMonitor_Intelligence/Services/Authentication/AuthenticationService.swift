@@ -175,6 +175,38 @@ final class AuthenticationService: AuthServiceProtocol {
         updateSession(userID: user.id)
     }
     
+    // - Reset Password
+    // Called only after the caller (ForgotPasswordViewModel) has already
+    // confirmed device ownership via a successful biometric prompt.
+    //since there's no backend/email service to verify identity through, biometric
+    // confirmation is what stands in for "prove you're allowed to do this"
+    // in place of the old password, which is exactly what's been forgotten.
+    func resetPassword(email: String, newPassword: String) throws {
+        guard userRepository.fetchByEmail(email: email) != nil else {
+            throw AuthError.invalidCredentials
+        }
+
+        guard isPasswordValid(newPassword) else {
+            throw AuthError.weakPassword
+        }
+
+        let salt = generateSalt()
+        let passwordHash = hashPassword(newPassword, salt: salt)
+
+        let saltKey = keychainKey(for: .salt, email: email)
+        let hashKey = keychainKey(for: .hash, email: email)
+
+        // save(key:) deletes any existing entry before adding the new one,
+        // so this safely overwrites the old salt/hash rather than failing
+        // on a duplicate-item error.
+        guard keychainService.save(key: saltKey, value: salt) else {
+            throw AuthError.keychainError("Failed to save new password salt")
+        }
+        guard keychainService.save(key: hashKey, value: passwordHash) else {
+            throw AuthError.keychainError("Failed to save new password hash")
+        }
+    }
+
     // - Biometric Sign In
     
     func biometricSignIn(email: String) async throws {
