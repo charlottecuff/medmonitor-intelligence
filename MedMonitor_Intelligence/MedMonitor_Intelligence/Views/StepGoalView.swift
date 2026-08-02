@@ -54,8 +54,15 @@ struct StepGoalView: View {
                                 AchievementBadgeGridView(achievements: viewModel.achievements)
                             }
 
-                            if viewModel.stepGoalHistory.count > 1 {
-                                StepGoalTrendChartView(history: viewModel.stepGoalHistory)
+                            if viewModel.isLoadingAppleHealthHistory && viewModel.stepGoalHistory.count <= 1 {
+                                ProgressView("Loading your step history...")
+                                    .tint(.white)
+                                    .foregroundColor(.white)
+                            } else if viewModel.stepGoalHistory.count > 1 || viewModel.appleHealthStepsHistory.count > 1 {
+                                StepsHistoryChartView(
+                                    stepGoalHistory: viewModel.stepGoalHistory,
+                                    appleHealthHistory: viewModel.appleHealthStepsHistory
+                                )
                             }
 
                             if !viewModel.adjustmentHistory.isEmpty {
@@ -69,6 +76,7 @@ struct StepGoalView: View {
         }
         .task {
             await viewModel.refresh()
+            await viewModel.loadAppleHealthStepsHistory()
         }
         .refreshable {
             await viewModel.refresh()

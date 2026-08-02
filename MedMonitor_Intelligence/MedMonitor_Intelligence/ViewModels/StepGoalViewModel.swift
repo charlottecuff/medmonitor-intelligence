@@ -18,7 +18,9 @@ final class StepGoalViewModel: ObservableObject {
     @Published var adjustmentHistory: [GoalAdjustment] = []
     @Published var stepGoalHistory: [StepGoal] = []
     @Published var achievements: [Achievement] = []
+    @Published var appleHealthStepsHistory: [DailyStepReading] = []
     @Published var isLoading: Bool = false
+    @Published var isLoadingAppleHealthHistory: Bool = false
     @Published var errorMessage: String?
 
     private let stepGoalRepository: StepGoalRepository
@@ -110,7 +112,7 @@ final class StepGoalViewModel: ObservableObject {
 
             adjustmentHistory = goalAdjustmentRepository.fetchHistory(for: userId)
             stepGoalHistory = stepGoalRepository.fetchHistory(for: userId, days: 14)
-            achievements = computeAchievements(history: stepGoalHistory, streak: progress?.winningStreak ?? 0)
+            achievements = computeAchievements()
 
         } catch {
             // HealthKit deliberately doesn't let apps distinguish "permission
@@ -123,11 +125,54 @@ final class StepGoalViewModel: ObservableObject {
         isLoading = false
     }
 
-    // Recomputed fresh on every refresh rather than persisted — with only
-    // four fixed, deterministic conditions, recalculating from history is
-    // simpler than keeping a separately-stored "earned" record in sync.
-    private func computeAchievements(history: [StepGoal], streak: Int) -> [Achievement] {
-        let hasMetAnyGoal = history.contains { $0.isAchieved } || (currentGoal?.isAchieved ?? false)
+    // Loaded separately from refresh() rather than as part of it. This is due to a
+    // year-long HealthKit query is heavier than the rest of this screen's
+    // data, and refresh() already fires on every tab switch, so bundling
+    // this in would mean re-querying a year of steps far more often than
+    // needed.
+    func loadAppleHealthStepsHistory() async {
+        guard appleHealthStepsHistory.isEmpty, !isLoadingAppleHealthHistory else { return }
+
+        isLoadingAppleHealthHistory = true
+        try? await healthKitService.requestPermissions()
+        let raw = (try? await healthKitService.fetchStepsHistory(daysBack: 365)) ?? []
+        appleHealthStepsHistory = raw.map { DailyStepReading(date: $0.date, steps: $0.steps) }
+        isLoadingAppleHealthHistory = false
+
+        // Achievements are based on this real history (see
+        // computeAchievements), so they only reflect the user's genuine
+        // activity once it's loaded — recompute now that it's available,
+        // rather than only on the next refresh().
+        achievements = computeAchievements()
+    }
+
+    // Same public-health baseline StepGoalAnalysisService uses as its
+    // default starting goal. This is used here as the threshold for what counts
+    // as an "active day" when scoring real Apple Health history.
+    private let activeStepsThreshold = 7000
+
+    // Deliberately computed from real Apple Health history rather than
+    // only StepGoal records the app itself created. A user with a
+    // genuine year of activity should see that recognised immediately,
+    // not be treated as a blank slate just because they installed
+    // MedMonitor today. Recomputed fresh rather than persisted, since
+    // recalculating from history is simpler than keeping a separately
+    // stored "earned" record in sync.
+    private func computeAchievements() -> [Achievement] {
+        // Apple Health history is oldest-first; walking it in reverse
+        // finds the streak counting back from today.
+        var streak = 0
+        for reading in appleHealthStepsHistory.reversed() {
+            if reading.steps >= Double(activeStepsThreshold) {
+                streak += 1
+            } else {
+                break
+            }
+        }
+
+        let hasMetAnyGoal = appleHealthStepsHistory.contains { $0.steps >= Double(activeStepsThreshold) }
+            || stepGoalHistory.contains { $0.isAchieved }
+            || (currentGoal?.isAchieved ?? false)
 
         let conditions: [(title: String, isEarned: Bool)] = [
             ("First Goal Met", hasMetAnyGoal),

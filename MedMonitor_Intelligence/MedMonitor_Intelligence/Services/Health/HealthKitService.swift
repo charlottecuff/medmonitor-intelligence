@@ -203,6 +203,54 @@ final class HealthKitService: HealthKitServiceProtocol {
         }
     }
 
+    // - Fetch Steps History
+    // Returns one cumulative step total per day for the last `daysBack`
+    // days, oldest first. Unlike VO2 Max (one sample per reading), steps
+    // accumulate from many samples throughout a day, so this needs a
+    // day-bucketed sum (HKStatisticsCollectionQuery) rather than a plain
+    // sample query — the same query type Apple's own Health app uses to
+    // build its daily step history.
+    func fetchStepsHistory(daysBack: Int) async throws -> [(date: Date, steps: Double)] {
+        guard let stepsType = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+
+        let calendar = Calendar.current
+        let now = Date()
+        guard let start = calendar.date(byAdding: .day, value: -daysBack, to: calendar.startOfDay(for: now)) else {
+            throw HealthKitError.dataTypeNotAvailable
+        }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: now, options: .strictStartDate)
+        var dailyInterval = DateComponents()
+        dailyInterval.day = 1
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: stepsType,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum,
+                anchorDate: calendar.startOfDay(for: start),
+                intervalComponents: dailyInterval
+            )
+
+            query.initialResultsHandler = { _, results, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error))
+                    return
+                }
+
+                var readings: [(date: Date, steps: Double)] = []
+                results?.enumerateStatistics(from: start, to: now) { statistics, _ in
+                    let steps = statistics.sumQuantity()?.doubleValue(for: HKUnit.count()) ?? 0
+                    readings.append((date: statistics.startDate, steps: steps))
+                }
+                continuation.resume(returning: readings)
+            }
+
+            healthStore.execute(query)
+        }
+    }
+
     //  - Private Helpers
 
     // Fetches a cumulative statistic for today (e.g. total steps, total distance).

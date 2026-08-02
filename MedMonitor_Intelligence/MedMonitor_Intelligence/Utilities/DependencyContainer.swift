@@ -68,6 +68,7 @@ protocol HealthKitServiceProtocol {
     func fetchBP() async throws -> (systolic: Double, diastolic: Double)
     func fetchCardioFitness() async throws -> Double
     func fetchCardioFitnessHistory(daysBack: Int) async throws -> [(date: Date, vo2Max: Double)]
+    func fetchStepsHistory(daysBack: Int) async throws -> [(date: Date, steps: Double)]
 }
 
 
@@ -95,6 +96,7 @@ private final class StubHealthKitService: HealthKitServiceProtocol {
     func fetchBP() async throws -> (systolic: Double, diastolic: Double) { (0, 0) }
     func fetchCardioFitness() async throws -> Double { 0 }
     func fetchCardioFitnessHistory(daysBack: Int) async throws -> [(date: Date, vo2Max: Double)] { [] }
+    func fetchStepsHistory(daysBack: Int) async throws -> [(date: Date, steps: Double)] { [] }
 }
 
 //  - Dependency Container
