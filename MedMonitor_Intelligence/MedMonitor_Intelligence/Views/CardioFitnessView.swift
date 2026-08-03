@@ -69,7 +69,7 @@ struct CardioFitnessCardView: View {
                 .foregroundColor(.white)
 
             Text(String(format: "%.1f", reading.vo2Max))
-                .font(.system(size: 48, weight: .bold, design: .rounded))
+                .medMonitorFont(size: 48, weight: .bold, design: .rounded)
                 .foregroundColor(.white)
 
             Text("mL/kg/min · VO2 Max")
@@ -93,7 +93,7 @@ struct CardioFitnessCardView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.5))
+        .medMonitorCardBackground()
         .cornerRadius(20)
     }
 }

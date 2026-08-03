@@ -57,12 +57,20 @@ final class PersistenceService: PersistenceServiceProtocol {
             )
         }
 
-        container.loadPersistentStores { _, error in
+        container.loadPersistentStores { storeDescription, error in
             if let error {
                 // In production this should be handled gracefully.
                 // For now a fatal error surfaces the problem immediately during development.
                 fatalError("Core Data failed to load: \(error.localizedDescription)")
             }
+
+            #if DEBUG
+            if let storeURL = storeDescription.url {
+                let attributes = try? FileManager.default.attributesOfItem(atPath: storeURL.path)
+                let protection = attributes?[.protectionKey] as? FileProtectionType
+                print("Core Data store file protection: \(String(describing: protection))")
+            }
+            #endif
         }
 
         // Automatically merge changes from background contexts into the view context.

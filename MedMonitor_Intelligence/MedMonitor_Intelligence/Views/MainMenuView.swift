@@ -20,7 +20,7 @@ struct MainMenuView: View {
                     // Header
                     VStack(spacing: 8) {
                         Image(systemName: "heart.circle.fill")
-                            .font(.system(size: 60))
+                            .medMonitorFont(size: 60)
                             .foregroundStyle(.red.gradient)
                         
                         Text("MedMonitor Intelligence")
@@ -151,7 +151,7 @@ struct MenuCardView: View {
         HStack(spacing: 16) {
             // Icon
             Image(systemName: icon)
-                .font(.system(size: 40))
+                .medMonitorFont(size: 40)
                 .foregroundColor(.white)
                 .frame(width: 70, height: 70)
                 .background(color.gradient)

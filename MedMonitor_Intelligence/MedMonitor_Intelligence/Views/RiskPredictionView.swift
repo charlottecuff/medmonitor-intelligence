@@ -116,7 +116,7 @@ struct CurrentRiskCardView: View {
         VStack(spacing: 16) {
             // Risk Percentage
             Text("\(Int(risk.riskScore))%")
-                .font(.system(size: 72, weight: .bold, design: .rounded))
+                .medMonitorFont(size: 72, weight: .bold, design: .rounded)
                 .foregroundColor(riskColor)
             
             // Risk Level
@@ -274,7 +274,7 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 16) {
             //Image(systemName: "heart.text.square")
-                //.font(.system(size: 60))
+                //.medMonitorFont(size: 60)
                 //.foregroundColor(.white)
             Image("LogoSymbol")
                 .resizable()

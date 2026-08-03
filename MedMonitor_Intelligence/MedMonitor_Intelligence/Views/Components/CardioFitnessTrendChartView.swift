@@ -27,7 +27,7 @@ struct CardioFitnessTrendChartView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(.white.opacity(0.7))
                 Text(averageLevel?.rawValue ?? "—")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .medMonitorFont(size: 34, weight: .bold, design: .rounded)
                     .foregroundColor(.white)
                 if let dateRangeDescription {
                     Text(dateRangeDescription)
@@ -86,7 +86,7 @@ struct CardioFitnessTrendChartView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.5))
+        .medMonitorCardBackground()
         .cornerRadius(20)
     }
 }

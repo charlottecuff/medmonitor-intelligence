@@ -61,7 +61,7 @@ struct RiskTrendChartView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.5))
+        .medMonitorCardBackground()
         .cornerRadius(20)
     }
 }

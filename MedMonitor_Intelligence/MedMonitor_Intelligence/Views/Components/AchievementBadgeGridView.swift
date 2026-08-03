@@ -32,7 +32,7 @@ struct AchievementBadgeGridView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(red: 0/255, green: 94/255, blue: 184/255).opacity(0.5))
+        .medMonitorCardBackground()
         .cornerRadius(20)
     }
 }
@@ -43,7 +43,7 @@ private struct AchievementBadgeView: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: achievement.isEarned ? "star.circle.fill" : "star.circle")
-                .font(.system(size: 34))
+                .medMonitorFont(size: 34)
                 .foregroundColor(achievement.isEarned ? Color(red: 219/255, green: 31/255, blue: 108/255) : .white.opacity(0.3))
 
             Text(achievement.title)

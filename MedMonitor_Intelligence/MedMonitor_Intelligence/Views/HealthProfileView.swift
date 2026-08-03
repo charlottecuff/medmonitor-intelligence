@@ -95,7 +95,7 @@ struct HealthProfileView: View {
                             Button("Save") {
                                 viewModel.save()
                             }
-                            .font(.system(size: 18, weight: .semibold))
+                            .medMonitorFont(size: 18, weight: .semibold)
                             .foregroundColor(.white)
                             .padding(.horizontal, 24)
                             .frame(height: 44)

@@ -17,6 +17,11 @@ struct MainTabView: View {
 
     private let tabIcons = ["chart.bar.fill", "figure.walk", "waveform.path.ecg", "pills.fill", "heart.text.square.fill", "gearshape.fill"]
 
+    // Accessibility audit finding: the tab bar previously had no
+    // VoiceOver labels at all — a screen reader user tapping through it
+    // would hear nothing meaningful about which screen each icon led to.
+    private let tabLabels = ["CVD Risk", "Step Goal", "Health Profile", "Medications", "Cardio Fitness", "Settings"]
+
     var body: some View {
         ZStack {
             MedMonitorBlurBackground()
@@ -58,8 +63,7 @@ struct MainTabView: View {
                     }
                 default:
                     NavigationStack {
-                        Text("Settings Coming Soon")
-                            .navigationTitle("Settings")
+                        SettingsView()
                             .toolbar {
                                 ToolbarItem(placement: .navigationBarTrailing) {
                                     Button(action: { session.signOut() }) {
@@ -85,7 +89,7 @@ struct MainTabView: View {
                     selectedTab = index
                 } label: {
                     Image(systemName: tabIcons[index])
-                        .font(.system(size: 18, weight: selectedTab == index ? .semibold : .regular))
+                        .medMonitorFont(size: 18, weight: selectedTab == index ? .semibold : .regular)
                         .foregroundColor(selectedTab == index ? Color(red: 0.2, green: 0.5, blue: 0.85) : Color.white.opacity(0.85))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -95,6 +99,8 @@ struct MainTabView: View {
                         .clipShape(Capsule())
                         .padding(.horizontal, selectedTab == index ? 2 : 0)
                 }
+                .accessibilityLabel(tabLabels[index])
+                .accessibilityAddTraits(selectedTab == index ? [.isSelected] : [])
             }
         }
         .padding(.horizontal, 6)

@@ -46,7 +46,7 @@ struct SignInView: View {
                     
                     // Email field
                     Text("Email Address")
-                        .font(.system(size: 18, weight: .medium))
+                        .medMonitorFont(size: 18, weight: .medium)
                         .foregroundColor(.white)
                     
                     //TextField("medmonitor@example.com", text: $viewModel.email)
@@ -65,7 +65,7 @@ struct SignInView: View {
                     // Password field
                     // Password field
                     Text("Password")
-                        .font(.system(size: 18, weight: .medium))
+                        .medMonitorFont(size: 18, weight: .medium)
                         .foregroundColor(.white)
                     
                     MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true)
@@ -84,7 +84,7 @@ struct SignInView: View {
                             ProgressView()
                         } else {
                             Text("Sign In")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
@@ -106,7 +106,7 @@ struct SignInView: View {
                             HStack {
                                 Image(systemName: viewModel.biometricIconName)
                                 Text("Sign in with \(viewModel.biometricTypeName)")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .medMonitorFont(size: 16, weight: .semibold)
                             }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -122,7 +122,7 @@ struct SignInView: View {
                     HStack {
                         Button(action: { showingForgotPassword = true }) {
                             Text("Forgot password?")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
                                 .underline()
                         }
@@ -131,7 +131,7 @@ struct SignInView: View {
 
                         NavigationLink(destination: RegisterView(authService: authService)) {
                             Text("Register")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(Color(red: 0/255, green: 94/255, blue: 184/255))
                                 .underline()
                         }

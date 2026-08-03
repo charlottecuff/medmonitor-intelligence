@@ -103,7 +103,7 @@ struct StepProgressCardView: View {
                     .font(.headline)
             } else {
                 Text("\(progress.stepsRemaining) steps to go")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .medMonitorFont(size: 24, weight: .bold, design: .rounded)
                     .foregroundColor(.black)
             }
             ZStack {
@@ -125,7 +125,7 @@ struct StepProgressCardView: View {
             .frame(width: 220, height: 220)
             .padding(.top, 16)
             Text("\(progress.todaySteps)")
-                .font(.system(size: 36, weight: .bold, design: .rounded))
+                .medMonitorFont(size: 36, weight: .bold, design: .rounded)
             Text("of \(progress.goalSteps) steps")
                 .font(.caption)
                 .foregroundColor(.black)
@@ -211,7 +211,7 @@ struct ErrorStateView: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 50))
+                .medMonitorFont(size: 50)
                 .foregroundColor(.orange)
             Text(message)
                 .multilineTextAlignment(.center)

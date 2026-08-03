@@ -36,21 +36,21 @@ struct RegisterView: View {
                         
                         // Name field
                         Text("Name")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         
                         MedMonitorPlaceholderTextField(placeholder: "John", text: $viewModel.firstName)
                         
                         // Surname field
                         Text("Surname")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         
                         MedMonitorPlaceholderTextField(placeholder: "Smith", text: $viewModel.surname)
                         
                         // Email field
                         Text("Email Address")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         
                         MedMonitorPlaceholderTextField(placeholder: "MedMonitor@email.com", text: $viewModel.email)
@@ -65,7 +65,7 @@ struct RegisterView: View {
                         
                         // Password field
                         Text("Password")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         
                         MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.password, isSecure: true, accessibilityId: "password")
@@ -79,7 +79,7 @@ struct RegisterView: View {
                         
                         // Confirm Password field
                         Text("Confirm Password")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         
                         MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.confirmPassword, isSecure: true, accessibilityId: "confirmPassword")
@@ -120,7 +120,7 @@ struct RegisterView: View {
                                     .frame(height: 55)
                             } else {
                                 Text("Done")
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .medMonitorFont(size: 18, weight: .semibold)
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 55)

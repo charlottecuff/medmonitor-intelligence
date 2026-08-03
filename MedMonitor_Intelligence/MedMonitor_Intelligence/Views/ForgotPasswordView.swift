@@ -32,7 +32,7 @@ struct ForgotPasswordView: View {
 
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Reset Password")
-                        .font(.system(size: 22, weight: .bold))
+                        .medMonitorFont(size: 22, weight: .bold)
                         .foregroundColor(.white)
 
                     if !viewModel.isVerified {
@@ -41,7 +41,7 @@ struct ForgotPasswordView: View {
                             .foregroundColor(.white.opacity(0.8))
 
                         Text("Email Address")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
 
                         MedMonitorPlaceholderTextField(placeholder: "MedMonitor@email.com", text: $viewModel.email)
@@ -57,7 +57,7 @@ struct ForgotPasswordView: View {
                                 HStack {
                                     Image(systemName: "faceid")
                                     Text("Verify with \(viewModel.biometricTypeName.isEmpty ? "Biometrics" : viewModel.biometricTypeName)")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .medMonitorFont(size: 16, weight: .semibold)
                                 }
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
@@ -73,18 +73,18 @@ struct ForgotPasswordView: View {
                             .font(.subheadline)
 
                         Text("New Password")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.newPassword, isSecure: true, accessibilityId: "newPassword")
 
                         Text("Confirm New Password")
-                            .font(.system(size: 18, weight: .medium))
+                            .medMonitorFont(size: 18, weight: .medium)
                             .foregroundColor(.white)
                         MedMonitorPlaceholderTextField(placeholder: "••••••••••", text: $viewModel.confirmPassword, isSecure: true, accessibilityId: "confirmNewPassword")
 
                         Button(action: { viewModel.resetPassword() }) {
                             Text("Set New Password")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
@@ -102,7 +102,7 @@ struct ForgotPasswordView: View {
 
                         Button(action: { dismiss() }) {
                             Text("Done")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)

@@ -33,7 +33,7 @@ struct LogoutView: View {
                         NavigationLink(destination: SignInView(authService: container.authService, biometricService: container.biometricService)) {
                                 
                             Text("Sign In")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
@@ -47,7 +47,7 @@ struct LogoutView: View {
                         // Register Button (Blue)
                         NavigationLink(destination: RegisterView(authService: container.authService)) {
                             Text("Register")
-                                .font(.system(size: 18, weight: .semibold))
+                                .medMonitorFont(size: 18, weight: .semibold)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 55)
