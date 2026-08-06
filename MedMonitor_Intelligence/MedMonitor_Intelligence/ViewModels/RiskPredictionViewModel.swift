@@ -101,7 +101,7 @@ final class RiskPredictionViewModel: ObservableObject {
             }
 
             // If neither HealthKit nor a saved profile provided blood pressure,
-            // fall back to the training population's average rather than 0 —
+            // fall back to the training population's average rather than 0.
             // a literal 0 is a physiologically impossible reading, and would
             // put the scaled input wildly outside anything the model was
             // trained on. The population mean is the training-neutral value:

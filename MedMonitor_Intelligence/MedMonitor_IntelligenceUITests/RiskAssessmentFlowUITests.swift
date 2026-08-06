@@ -4,8 +4,9 @@
 //
 //  Created by Charlotte  on 28/07/2026.
 //
-//  A full, start-to-finish test: it creates a new account, then tries to
-//  generate a CVD risk score — clicking through the real screens, just
+//  A full, end-to-end test:
+//  it creates a new account, then tries to
+//  generate a CVD risk score. Clicking through the real screens, just
 //  like a person would. This is different from the other tests, which
 //  only check one small piece of logic at a time in isolation. This one
 //  checks that every piece (the screen, the logic behind it, the

@@ -48,7 +48,7 @@ final class SymptomViewModel: ObservableObject {
             return
         }
 
-        // Defensive clamp — the UI control (Stepper/Picker) should already
+        // the UI control (Stepper/Picker) should already
         // constrain this to 1-5, but the model has no guarantee of that on
         // its own, so re-checking here costs nothing and prevents bad data
         // reaching the database if the UI ever changes.

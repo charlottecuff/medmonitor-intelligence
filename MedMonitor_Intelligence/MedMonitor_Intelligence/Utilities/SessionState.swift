@@ -5,7 +5,7 @@
 //  Created by Charlotte on 03/07/2026.
 //
 //  Single source of truth for whether the app is showing signed-in or
-//  signed-out content. Views never call authService.signOut() directly —
+//  signed-out content. Views never call authService.signOut() directly
 //  they go through here so the root view always reflects the real session.
 
 import Foundation
@@ -27,7 +27,7 @@ final class SessionState: ObservableObject {
     }
 
     // Re-checks the 5-minute timeout. Called when the app returns to the
-    // foreground — isSignedIn is otherwise only ever set once, at launch,
+    // foreground. isSignedIn() is otherwise only ever set once, at launch,
     // so without this a session never actually expires while the app
     // stays installed and backgrounded.
     func refreshSessionStatus() {

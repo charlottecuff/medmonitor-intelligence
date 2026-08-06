@@ -5,10 +5,10 @@
 //  Created by Charlotte on 02/08/2026.
 //
 //  An accessibility audit found ~34 places across the app using a fixed
-//  pixel font size (.font(.system(size:))), which — unlike the semantic
-//  styles (.title, .body, .caption) used elsewhere — does not scale when
-//  a user increases their system text size. @ScaledMetric is the
-//  supported way to keep a specific designed base size while still
+//  pixel font size (.font(.system(size:))).
+//  which — unlike the semantic styles (.title, .body, .caption) used elsewhere,
+// does not scale when a user increases their system text size.
+//  @ScaledMetric is the supported way to keep a specific designed base size while still
 //  respecting Dynamic Type, without changing the app's visual hierarchy
 //  the way switching everything to semantic styles would.
 

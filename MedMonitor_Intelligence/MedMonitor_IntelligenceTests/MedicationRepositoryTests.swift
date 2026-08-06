@@ -7,7 +7,6 @@
 //  Tests for the adherence percentage calculation. Unlike
 //  StepGoalAnalysisService/SymptomRiskCorrelationService, MedicationRepository
 //  talks to Core Data directly, so these use an in-memory persistence stack
-//  (the same PersistenceService(inMemory: true) pattern used in previews)
 //  rather than being pure, dependency-free unit tests.
 
 import Testing

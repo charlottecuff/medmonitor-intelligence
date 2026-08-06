@@ -8,7 +8,12 @@
 import Foundation
 
 // - Risk Analysis Service:
-//  
+//  service class that turns raw risk scores into trend insights, backed by a RiskRepository.
+//         - calculateTrend: compares a new RiskScore against the user's previous one,
+//  computes the absolute and percentage change, and classifies it as
+//  .stable (change under 5%), .improving, or .worsening, returning an updated RiskScore with that trend attached.
+//         - getRiskHistory: fetches a user's risk scores over a rolling window (default 30 days), intended for chart data.
+
 //
 final class RiskAnalysisService {
     

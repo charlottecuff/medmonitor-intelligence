@@ -45,9 +45,9 @@ final class StepGoalViewModel: ObservableObject {
     
     func refresh() async {
         // Prevent overlapping calls: .task, .refreshable, and scenePhase
-        // becoming .active can all fire close together, and since this
+        // becoming .active can all fire close together. This
         // function awaits mid-way through, a second call could see "no
-        // goal for today yet" before the first call's save() commits —
+        // goal for today yet" before the first call's save() commits
         // creating duplicate GoalAdjustment rows for the same day.
         guard !isLoading else { return }
 
@@ -127,9 +127,7 @@ final class StepGoalViewModel: ObservableObject {
 
     // Loaded separately from refresh() rather than as part of it. This is due to a
     // year-long HealthKit query is heavier than the rest of this screen's
-    // data, and refresh() already fires on every tab switch, so bundling
-    // this in would mean re-querying a year of steps far more often than
-    // needed.
+    // data.
     func loadAppleHealthStepsHistory() async {
         guard appleHealthStepsHistory.isEmpty, !isLoadingAppleHealthHistory else { return }
 
@@ -152,7 +150,7 @@ final class StepGoalViewModel: ObservableObject {
     private let activeStepsThreshold = 7000
 
     // Deliberately computed from real Apple Health history rather than
-    // only StepGoal records the app itself created. A user with a
+    // only StepGoal records the app itself created.A user with a
     // genuine year of activity should see that recognised immediately,
     // not be treated as a blank slate just because they installed
     // MedMonitor today. Recomputed fresh rather than persisted, since

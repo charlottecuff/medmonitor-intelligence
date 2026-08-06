@@ -5,6 +5,10 @@
 //  Created by Charlotte  on 14/07/2026.
 //
 
+//  SymptomRiskCorrelationService:
+//     - single-purpose service that correlates logged symptoms with a risk score in time.
+//
+
 import Foundation
 
 final class SymptomRiskCorrelationService {

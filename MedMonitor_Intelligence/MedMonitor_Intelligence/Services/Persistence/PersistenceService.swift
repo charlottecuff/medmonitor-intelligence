@@ -17,16 +17,18 @@ import CoreData
 final class PersistenceService: PersistenceServiceProtocol {
 
     // Every time the app's database "blueprint" gets loaded
-    // fresh, it counts as a brand new, separate copy — even if it describes
-    // exactly the same data. Normally this doesn't matter, since only one
+    // fresh, it counts as a brand new, separate copy.
+    // Normally this doesn't matter, since only one
     // copy ever exists at a time. But when several tests run at the same
     // time (which is the default for our test setup), each one loads its
-    // own separate copy — and having more than one copy around at once
-    // confuses the database, since it can't tell which copy "owns" the
-    // data. That confusion eventually causes the app to crash when saving.
-    // The fix: load the blueprint once, then have every part of the app
+    // own separate copy. This confuses the database, since it can't tell
+    // which copy "owns" the data. That confusion eventually causes
+    // the app to crash when saving.
+    
+    // Bug fix: load the blueprint once, then have every part of the app
     // share that same single copy, instead of each part loading its own.
     // this was a bug crash that only occurs when testing:
+    s
     private static let managedObjectModel: NSManagedObjectModel = {
         guard let url = Bundle.main.url(forResource: "MedMonitor", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: url) else {

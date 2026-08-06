@@ -4,6 +4,10 @@
 //
 //  Created by Charlotte  on 15/07/2026.
 //
+//   NotificationsService:
+//       - wraps UNUserNotificationCenter to manage local notifications, conforming to NotificationServiceProtocol
+//      Medication reminders — scheduleReminders(for:) clears any existing reminders for a medication then schedules one repeating daily notification per scheduled dose time; cancelReminders(for:) removes them by ID prefix.
+//      Health check-in reminder — a single separate daily nudge (scheduleHealthCheckReminder/cancelHealthCheckReminder) prompting the user to log symptoms or blood pressure, since that data isn't available via HealthKit.
 
 import Foundation
 import UserNotifications

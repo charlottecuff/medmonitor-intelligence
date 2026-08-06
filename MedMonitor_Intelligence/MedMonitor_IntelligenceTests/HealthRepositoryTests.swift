@@ -7,12 +7,9 @@
 //  Tests to make sure the app doesn't break when Apple Health won't
 //  share data. If the user hasn't given permission for a piece of
 //  Health data (like heart rate), Apple Health doesn't actually say
-//  "you're not allowed" — it just says "no data available," the exact
-//  same message it would give if the data genuinely didn't exist. This
-//  means the app can never be 100% sure *why* a piece of data is
-//  missing, so it has to treat every missing piece of data the same
-//  way: skip it and carry on, rather than giving up on the whole
-//  health check just because one piece is missing.
+//  "you're not allowed". It just says "no data available," the exact
+//  same message it would give if the data genuinely didn't exist.
+//  This is a data protection design so sentive information is not discoverd.
 //  These tests use a fake stand-in for Apple Health (instead of the
 //  real thing) so we can test this "missing data" scenario reliably,
 //  without needing an actual iPhone or Simulator with real Health data.

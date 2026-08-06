@@ -5,7 +5,7 @@
 //  Created by Charlotte  on 20/04/2026.
 //
 //  Wraps Apple's LocalAuthentication framework for Face ID and Touch ID.
-//  The app never sees biometric data — it asks the OS to verify identity
+//  The app never sees biometric data. Instead it asks the OS to verify identity
 //  and receives only a success/failure response. This is privacy-by-design,
 //  which is important for a healthcare application.
 //  Conforms to BiometricServiceProtocol so a mock can replace it in tests.
