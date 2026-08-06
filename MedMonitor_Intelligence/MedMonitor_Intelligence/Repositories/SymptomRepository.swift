@@ -4,6 +4,7 @@
 //
 //  Created by Charlotte  on 14/07/2026.
 //
+// SymptonRepositry, logs users health problems
 
 import Foundation
 import CoreData

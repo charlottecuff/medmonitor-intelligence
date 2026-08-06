@@ -5,8 +5,8 @@
 //  Created by Charlotte  on 20/04/2026.
 //
 //  Abstracts Core Data operations for the User model.
-//  ViewModels call this with plain User structs — they never touch
-//  NSManagedObjectContext or UserEntity directly.
+//  ViewModels call this with plain User structs
+//  — they never touch NSManagedObjectContext or UserEntity directly.
 //  This separation makes the code testable and maintainable.
 
 import Foundation

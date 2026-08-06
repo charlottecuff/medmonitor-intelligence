@@ -256,6 +256,14 @@ final class AuthenticationService: AuthServiceProtocol {
         userDefaults.removeObject(forKey: SessionKey.currentUserID)
     }
 
+    // Extends the session for the currently signed-in user. Called when the
+    // app returns to the foreground while the session is still valid, so
+    // active use doesn't get cut off mid-session by the 5-minute timeout.
+    func recordActivity() {
+        guard let userID = currentUserId() else { return }
+        updateSession(userID: userID)
+    }
+
     // Returns the currently signed-in user's ID, or nil if no session is active. This was needed for debug purposes.
     func currentUserId() -> UUID? {
         guard let uuidString = userDefaults.string(forKey: SessionKey.currentUserID) else {

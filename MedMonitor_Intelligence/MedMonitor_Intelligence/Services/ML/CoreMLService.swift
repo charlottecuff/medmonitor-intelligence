@@ -194,14 +194,13 @@ final class CoreMLService: MLServiceProtocol {
         //  - Explainability
         // The feature weights shown below represent the average SHAP values calculated by shap.TreeExplainer
         // These values are from the trained LightGBM model, evaluated on the held-out test set and normalized
-        // so they sum to 1 (see the SHAP Analysis section in ml_pipeline/notebooks/train.py,
-        // which also generated shap_summary.png). This shows each feature's relative
-        // importance, based on real data rather than just estimates.
+        // so they sum to 1.
+        // This shows each feature's relative, importance, based on real data rather than just estimates.
         // The direction (above or below average = higher or lower risk) is still a
         // practical, domain-driven guideline—not the exact SHAP sign for each prediction,
         // since calculating exact SHAP values for each instance on-device would
-        // require including a Python runtime. This is a documented simplification, not
-       // an attempt to claim exact SHAP-equivalence per prediction.
+        // require including a Python runtime.
+        // This is a documented simplification, not an attempt to claim exact SHAP-equivalence per prediction.
     func explainPrediction(for metrics: HealthMetrics) -> [String: Double] {
         let features = extractFeatures(from: metrics)
 
@@ -272,7 +271,7 @@ final class CoreMLService: MLServiceProtocol {
     }
 
     // Get actual value for display.
-    // Fallbacks here must match extractFeatures()'s defaults exactly —
+    // Fallbacks here must match extractFeatures()'s defaults exactly 
     // otherwise the displayed value can silently disagree with what was
     // actually fed into the model for this prediction. This was a bug fix. 
     private func getFeatureValue(_ feature: String, from metrics: HealthMetrics) -> Double {

@@ -48,6 +48,7 @@ protocol AuthServiceProtocol {
     func biometricSignIn(email: String) async throws
     func signOut()
     func isSessionValid() -> Bool
+    func recordActivity()
     func currentUserId() -> UUID?
     func lastSignedInEmail() -> String?
     func resetPassword(email: String, newPassword: String) throws
@@ -253,7 +254,11 @@ extension DependencyContainer {
     }
 
     func makeCardioFitnessViewModel() -> CardioFitnessViewModel {
-        CardioFitnessViewModel(healthKitService: healthKitService)
+        CardioFitnessViewModel(
+            healthKitService: healthKitService,
+            healthProfileRepository: healthProfileRepository,
+            authService: authService
+        )
     }
 
 }

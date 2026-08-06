@@ -59,7 +59,11 @@ struct MainTabView: View {
                     )
                 case 4:
                     NavigationStack {
-                        CardioFitnessView(healthKitService: container.healthKitService)
+                        CardioFitnessView(
+                            healthKitService: container.healthKitService,
+                            healthProfileRepository: container.healthProfileRepository,
+                            authService: container.authService
+                        )
                     }
                 default:
                     NavigationStack {

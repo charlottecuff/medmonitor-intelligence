@@ -8,7 +8,7 @@
 // This service calcualtes and creates personalised step goals following a set of rules:
 // - default starting goal = 7,000 for new users set by public-health guidlines
 // - then next day checks if achived and starts a streak
-//      - if the streak = +days then the goal increases by ten 10%
+// - if the streak = +days then the goal increases by ten 10%
 // - if not then then goal is rejused by 10%
 
 

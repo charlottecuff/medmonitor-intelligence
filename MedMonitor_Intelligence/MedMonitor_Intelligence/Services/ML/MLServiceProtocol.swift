@@ -8,7 +8,7 @@
 import Foundation
 
 // - ML Service Protocol
-// protocol is used here so i can use mock data, and is part of SOLID arictechture
+// protocol is used here so mock data can be implemneted, and is part of SOLID arictechture
 protocol MLServiceProtocol {
     //Generate risk prediction from health metrics
     func predictRisk(from metrics: HealthMetrics) async throws -> RiskScore

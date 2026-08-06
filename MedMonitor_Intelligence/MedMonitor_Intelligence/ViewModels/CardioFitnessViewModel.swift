@@ -18,14 +18,26 @@ final class CardioFitnessViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private let healthKitService: HealthKitServiceProtocol
+    private let healthProfileRepository: HealthProfileRepository
+    private let authService: AuthServiceProtocol
 
-    init(healthKitService: HealthKitServiceProtocol) {
+    // Defaults used only if no HealthProfile has been saved yet.
+    private var profileAge: Double = 45
+    private var profileGender: Double = 1
+
+    init(
+        healthKitService: HealthKitServiceProtocol,
+        healthProfileRepository: HealthProfileRepository,
+        authService: AuthServiceProtocol
+    ) {
         self.healthKitService = healthKitService
+        self.healthProfileRepository = healthProfileRepository
+        self.authService = authService
     }
 
     var fitnessLevel: CardioFitnessLevel? {
         guard let latestReading else { return nil }
-        return CardioFitnessLevel.classify(vo2Max: latestReading.vo2Max)
+        return CardioFitnessLevel.classify(vo2Max: latestReading.vo2Max, age: profileAge, gender: profileGender)
     }
 
     // Apple Health's own Cardio Fitness chart plots one averaged point
@@ -50,7 +62,7 @@ final class CardioFitnessViewModel: ObservableObject {
     var averageLevel: CardioFitnessLevel? {
         guard !history.isEmpty else { return fitnessLevel }
         let average = history.map(\.vo2Max).reduce(0, +) / Double(history.count)
-        return CardioFitnessLevel.classify(vo2Max: average)
+        return CardioFitnessLevel.classify(vo2Max: average, age: profileAge, gender: profileGender)
     }
 
     // How many trailing months (most recent first) have stayed at the
@@ -59,7 +71,7 @@ final class CardioFitnessViewModel: ObservableObject {
         guard let averageLevel else { return 0 }
         var count = 0
         for reading in monthlyAverages.reversed() {
-            guard CardioFitnessLevel.classify(vo2Max: reading.vo2Max) == averageLevel else { break }
+            guard CardioFitnessLevel.classify(vo2Max: reading.vo2Max, age: profileAge, gender: profileGender) == averageLevel else { break }
             count += 1
         }
         return count
@@ -75,6 +87,14 @@ final class CardioFitnessViewModel: ObservableObject {
     func loadCardioFitness() async {
         isLoading = true
         errorMessage = nil
+
+        // Classification bands are age- and sex-specific, so the user's
+        // profile must be loaded before we can label any reading correctly.
+        if let userId = authService.currentUserId(),
+           let profile = healthProfileRepository.fetch(for: userId) {
+            profileAge = profile.age
+            profileGender = profile.gender
+        }
 
         // Ask for HealthKit access up front — a brand new install won't
         // have been asked yet, and every fetch below degrades to "no

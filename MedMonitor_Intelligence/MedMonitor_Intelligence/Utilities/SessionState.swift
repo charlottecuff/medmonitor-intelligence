@@ -26,6 +26,19 @@ final class SessionState: ObservableObject {
         isSignedIn = true
     }
 
+    // Re-checks the 5-minute timeout. Called when the app returns to the
+    // foreground — isSignedIn is otherwise only ever set once, at launch,
+    // so without this a session never actually expires while the app
+    // stays installed and backgrounded.
+    func refreshSessionStatus() {
+        guard isSignedIn else { return }
+        if authService.isSessionValid() {
+            authService.recordActivity()
+        } else {
+            isSignedIn = false
+        }
+    }
+
     func signOut() {
         authService.signOut()
         isSignedIn = false

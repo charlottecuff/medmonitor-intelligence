@@ -10,8 +10,16 @@ import SwiftUI
 struct CardioFitnessView: View {
     @StateObject private var viewModel: CardioFitnessViewModel
 
-    init(healthKitService: HealthKitServiceProtocol) {
-        _viewModel = StateObject(wrappedValue: CardioFitnessViewModel(healthKitService: healthKitService))
+    init(
+        healthKitService: HealthKitServiceProtocol,
+        healthProfileRepository: HealthProfileRepository,
+        authService: AuthServiceProtocol
+    ) {
+        _viewModel = StateObject(wrappedValue: CardioFitnessViewModel(
+            healthKitService: healthKitService,
+            healthProfileRepository: healthProfileRepository,
+            authService: authService
+        ))
     }
 
     var body: some View {
@@ -99,5 +107,19 @@ struct CardioFitnessCardView: View {
 }
 
 #Preview {
-    CardioFitnessView(healthKitService: HealthKitService())
+    let mockPersistence = PersistenceService(inMemory: true)
+    let mockKeychain = KeychainManager()
+    let mockBiometric = BiometricAuthService()
+    let mockUserRepo = UserRepository(persistenceService: mockPersistence)
+    let mockAuthService = AuthenticationService(
+        keychainService: mockKeychain,
+        biometricService: mockBiometric,
+        userRepository: mockUserRepo
+    )
+
+    CardioFitnessView(
+        healthKitService: HealthKitService(),
+        healthProfileRepository: HealthProfileRepository(persistenceService: mockPersistence),
+        authService: mockAuthService
+    )
 }
