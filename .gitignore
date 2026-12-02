@@ -102,3 +102,16 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+
+# Python environment, datasets and build output
+venv/
+.venv/
+__pycache__/
+ml_pipeline/data/raw/*.csv
+ml_pipeline/data/processed/*.csv
+*.zip
+
+# Xcode
+xcuserdata/
+DerivedData/
+.DS_Store
